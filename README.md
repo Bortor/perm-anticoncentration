@@ -1,12 +1,14 @@
 # Permutation Sum Anticoncentration (Lean 4 Formalization)
 
+[![Lean 4 Build & Axiom Audit](https://github.com/Bortor/perm-anticoncentration/actions/workflows/lean_ci.yml/badge.svg)](https://github.com/Bortor/perm-anticoncentration/actions/workflows/lean_ci.yml)
+
 Lean 4 formalization accompanying two companion manuscripts on sharp and log-free anticoncentration for permutation inner products
 $$L(\pi) = \sum_{i=1}^n a_i b_{\pi(i)}, \qquad \pi \sim \mathrm{Unif}(S_n).$$
 
-- **Paper A (`paper_sharp/`)**: *Sharp Anticoncentration and Arithmetic Structure for Permutation Sums* — resolves Conjecture 3.1 of Hunter–Pohoata–Zhu (`arXiv:2601.06019`), proving
+- **Paper A (`paper_sharp/`, [Hexagon `2701.00945v1`](https://hexagonmath.org/2701.00945v1))**: *Sharp Anticoncentration and Arithmetic Structure for Permutation Sums* — resolves Conjecture 3.1 of Hunter–Pohoata–Zhu (`arXiv:2601.06019`), proving
   $$\lim_{n \to \infty} \frac{n^{5/2} q_n}{n!} = \frac{12}{\sqrt{2\pi}},$$
   together with a 1D affine arithmetic structure theorem at the $n^{-5/2}$ threshold.
-- **Paper B (`paper_logfree/`)**: *Log-Free Anticoncentration for Permutation Sums via Finite-Field Incidences* — removes the $n^{o(1)}$ and $(\log n)^2$ losses from Theorems 1.2 and 1.3 of Hunter–Pohoata–Zhu (`arXiv:2601.06019`) and the $\log n$ loss of Do–Nguyen–Phan–Tran–Vu (`arXiv:2512.21779`), proving $Q(L(\pi)) \le C_1/(n\sqrt{M(B)})$ for distinct $A$ and non-constant $B$, $Q(L(\pi)) \le C n^{-5/2}$ for distinct sequences, $Q(L(\pi)) \le C_2 n^{1/2}/\sqrt{M(A)M(B)}$ whenever $M(A)M(B) \ge C_* n^3 (\log n)^9$, and the log-free i.i.d. distinct-weight estimate $Q(\sum_{j=1}^\ell v_j X_j) \le C/(n\ell^{3/2})$.
+- **Paper B (`paper_logfree/`, [Hexagon `2701.00955v1`](https://hexagonmath.org/2701.00955v1))**: *Log-Free Anticoncentration for Permutation Sums via Finite-Field Incidences* — removes the $n^{o(1)}$ and $(\log n)^2$ losses from Theorems 1.2 and 1.3 of Hunter–Pohoata–Zhu (`arXiv:2601.06019`) and the $\log n$ loss of Do–Nguyen–Phan–Tran–Vu (`arXiv:2512.21779`), proving $Q(L(\pi)) \le C_1/(n\sqrt{M(B)})$ for distinct $A$ and non-constant $B$, $Q(L(\pi)) \le C n^{-5/2}$ for distinct sequences, $Q(L(\pi)) \le C_2 n^{1/2}/\sqrt{M(A)M(B)}$ whenever $M(A)M(B) \ge C_* n^3 (\log n)^9$, and the log-free i.i.d. distinct-weight estimate $Q(\sum_{j=1}^\ell v_j X_j) \le C/(n\ell^{3/2})$.
 
 ## Verification & Trust Base
 
