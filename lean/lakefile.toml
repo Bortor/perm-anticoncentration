@@ -1,0 +1,16 @@
+name = "PermAnticoncentration"
+version = "0.1.0"
+defaultTargets = ["PermAnticoncentration"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.0"
+
+[[require]]
+name = "PaperLib"
+git = "https://github.com/google-deepmind/formal-papers.git"
+rev = "8391c739c56881e15eedc60678b787bd7d558f9f"
+
+[[lean_lib]]
+name = "PermAnticoncentration"

@@ -1,0 +1,25 @@
+import PermAnticoncentration.PublicAPI
+
+#print axioms PermAnticoncentration.sharp_constant_conjecture3
+#print axioms PermAnticoncentration.near_extremal_arithmetic_structure
+#print axioms PermAnticoncentration.perm_self_bounded_mgf
+#print axioms PermAnticoncentration.weak_roos_bound
+#print axioms PermAnticoncentration.dnptv_inverse_theorem
+#print axioms PermAnticoncentration.gap_rank_lower_bound
+#print axioms PermAnticoncentration.rank_one_double_embedding
+#print axioms PermAnticoncentration.prime_congruence_stripping
+#print axioms PermAnticoncentration.hypergeometric_core_conditioning
+#print axioms PermAnticoncentration.minor_arc_energy_bound
+#print axioms PermAnticoncentration.uniform_perm_local_clt
+#print axioms PermAnticoncentration.log_free_one_sided_multiset
+#print axioms PermAnticoncentration.sharp_distinct_anticoncentration
+#print axioms PermAnticoncentration.log_free_two_sided_multiset
+#print axioms PermAnticoncentration.log_free_two_sided_power_threshold
+#print axioms PermAnticoncentration.log_free_iid_distinct_weights
+#print axioms PermAnticoncentration.splitting_prime_homomorphism
+#print axioms PermAnticoncentration.rudnev_level_set_incidence
+#print axioms PermAnticoncentration.level_set_measure_bound
+#print axioms PermAnticoncentration.common_good_scale
+#print axioms PermAnticoncentration.weighted_kesten_bound
+#print axioms PermAnticoncentration.discrete_renyi_superadditivity
+#print axioms PermAnticoncentration.dyadic_block_decomposition

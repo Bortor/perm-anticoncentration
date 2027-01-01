@@ -1,0 +1,908 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,tabularx}
+\usepackage[colorlinks=true,citecolor=blue,linkcolor=blue,urlcolor=blue]{hyperref}
+\usepackage[margin=1.08in]{geometry}
+\usepackage{microtype}
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Ent}{\operatorname{Ent}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\distZ}[1]{\|#1\|_{\R/\Z}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\leanid}[1]{{\small\ttfamily\renewcommand{\_}{\textunderscore\allowbreak}#1}}
+
+\title[Log-Free Anticoncentration for Permutation Sums]{Log-Free Anticoncentration for Permutation Sums via Finite-Field Incidences}
+\author{Bortor Huang}
+\email{bortor@163.com}
+\thanks{ORCID: \url{https://orcid.org/0009-0001-9124-6721}. The proof exploration, Lean~4 formalization, and manuscript drafting were carried out with extensive AI assistance under human direction; the author has not verified the informal proofs line by line, and mathematical correctness is certified by the accompanying Lean~4 formalization (three standard logical axioms, no \texttt{sorry}).}
+\date{\today}
+
+\begin{document}
+
+\begin{abstract}
+For two $n$-element real multisets $A = (a_1,\dots,a_n)$ and $B = (b_1,\dots,b_n)$ and a uniformly random permutation $\pi \in S_n$, let $L(\pi) := \sum_{i=1}^n a_i b_{\pi(i)}$ and $Q(X) := \sup_{x \in \R} \P(X = x)$. In terms of the multiset energy $M(\cdot)$ introduced by Hunter, Pohoata, and Zhu, we remove the $n^{o(1)}$ and $(\log n)^2$ losses from their Hal\'asz-type anticoncentration bounds: we prove $Q(L(\pi)) \le C_1/(n\sqrt{M(B)})$ whenever $A$ consists of $n$ distinct reals and $B$ is non-constant (yielding in particular $Q(L(\pi)) \le C n^{-5/2}$ for distinct sequences), and $Q(L(\pi)) \le C_2 n^{1/2}/\sqrt{M(A)M(B)}$ for general multisets whenever $M(A)M(B) \ge C_* n^3 (\log n)^9$. As a key ingredient, we also prove the log-free i.i.d.\ distinct-weight estimate $Q(\sum_{j=1}^\ell v_j X_j) \le C/(n\ell^{3/2})$ for $n \ge 2$, distinct nonzero $v_1,\dots,v_\ell$, and $X_j \sim \Unif(A)$. Our method bypasses the Roche-Newton--Rudnev multiplicative energy bound and its Erd\H{o}s multiplication-table barrier by transferring real inputs to $\F_p$, applying Rudnev's point--plane theorem directly to Fourier level sets, and locating a weight-independent dyadic scale via a halving recursion over doubly logarithmically many scales.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+For a real-valued random variable $X$, let $Q(X) := \sup_{x \in \R} \P(X = x)$ denote its maximum point probability. In the classical Littlewood--Offord problem \cite{LittlewoodOfford43}, Erd\H{o}s \cite{Erdos45} proved $Q(\sum_{i=1}^n a_i \xi_i) \le \binom{n}{\lfloor n/2 \rfloor} 2^{-n} = O(n^{-1/2})$ for nonzero reals $a_i$ and independent uniform $\xi_i \in \{0,1\}$. When $a_1,\dots,a_n$ are distinct, Erd\H{o}s and Moser \cite{ErdosMoser47} (see also \cite{Erdos65}) proved $O(n^{-3/2} \log^{3/2} n)$, S\'ark\"ozy and Szemer\'edi \cite{SarkozySzemeredi65} removed the logarithmic loss to obtain $O(n^{-3/2})$, Stanley \cite{Stanley80} determined the exact extremal configuration, and Hal\'asz \cite{Halasz77} unified these bounds in terms of additive relations among the weights.
+
+In the permutation model, introduced by S\"oze \cite{Soze17}, one fixes two $n$-element real multisets $A = (a_1,\dots,a_n)$ and $B = (b_1,\dots,b_n)$ and studies the random inner product
+\[
+  L(\pi) := \sum_{i=1}^n a_i b_{\pi(i)}, \qquad \pi \sim \Unif(S_n).
+\]
+Extending S\"oze's $O(n^{-1})$ bound for $a_i = i$, Berger, Berkowitz, Devlin, and Vu \cite{BBDV26} proved $Q(L(\pi)) = O(n^{-1})$ whenever $A$ has $n$ distinct real elements and $B$ is non-constant. Answering a sharp question of Heged\"us and K\'arolyi \cite{HegedusKarolyi24} (see also \cite{KongZeng25} over $\C$), Pawlowski \cite{Pawlowski24} determined the exact bound $Q(L(\pi)) \le (2\lceil n/2 \rceil - 1)^{-1}$ for $n \ge 3$ (at most $(n-1)!$ permutations for odd $n$ and $n(n-2)!$ for even $n$), which is sharp when $n - 2$ entries of $B$ coincide. To interpolate continuously between Pawlowski's $O(n^{-1})$ regime and the fully distinct regime, Hunter, Pohoata, and Zhu \cite{HPZ26} introduced the multiset energy
+\[
+  M(A) := \sum_{i=1}^s (i-1)^2 \mu_i,
+\]
+where $\mu_1 \ge \mu_2 \ge \dots \ge \mu_s \ge 1$ are the multiplicities of the distinct values of $A$ in nonincreasing order. Notice that $M(A) = 0$ if and only if $A$ is constant, $M(A) = 1$ when $\mu_1 = n - 1$, and $M(A) = \frac{(n-1)n(2n-1)}{6} \sim \frac{n^3}{3}$ when $A$ has $n$ distinct elements.
+
+Hunter, Pohoata, and Zhu \cite{HPZ26} established two Hal\'asz-type estimates:
+\begin{itemize}
+  \item For distinct $A$ and non-constant $B$, $Q(L(\pi)) \le n^{-1 + o(1)} M(B)^{-1/2}$ (\cite[Theorem~1.2]{HPZ26}); in particular, $Q(L(\pi)) \le n^{-5/2 + o(1)}$ for distinct sequences (also obtained independently with a $\log n$ factor by Do, Nguyen, Phan, Tran, and Vu \cite{DNPTV25}).
+  \item For general multisets $A, B$ satisfying $M(A)M(B) \ge n^{3+\varepsilon}$,
+  \[
+    Q(L(\pi)) \le O_\varepsilon\!\left(\frac{n^{1/2}(\log n)^2}{\sqrt{M(A)M(B)}}\right)
+  \]
+  (\cite[Theorem~1.3]{HPZ26}).
+\end{itemize}
+As noted in \cite[Section~3]{HPZ26}, the logarithmic losses in \cite{DNPTV25,HPZ26} stem from two sources: the Minkowski distance energy bound of Roche-Newton and Rudnev \cite{RocheNewtonRudnev15}, $\sum_z N(z)^2 \ll (n\ell)^3 \log(n\ell)$ on a product grid $A \times V$, where a superconstant loss is unavoidable on $[n] \times [n]$ because of the Erd\H{o}s multiplication-table phenomenon \cite{Ford08}; and dyadic pigeonholing onto a single heavy multiset block, which loses $\sqrt{\log n}$ on each side.
+
+\subsection{Main results}
+
+We remove both sources of logarithmic loss completely. Our one-sided theorem holds unconditionally across all non-constant multisets.
+
+\begin{theorem}[One-sided multiset anticoncentration]
+\label{thm:hpz12}
+There exists an absolute constant $C_1 > 0$ such that for every integer $n \ge 2$, every sequence $A = (a_1,\dots,a_n)$ of $n$ distinct real numbers, every non-constant $n$-element real multiset $B = (b_1,\dots,b_n)$, and $\pi \sim \Unif(S_n)$,
+\[
+  Q\!\left(\sum_{i=1}^n a_i b_{\pi(i)}\right) \le \frac{C_1}{n\sqrt{M(B)}}.
+\]
+\end{theorem}
+
+When $B$ also consists of $n$ distinct real numbers, $M(B) = \frac{(n-1)n(2n-1)}{6} \ge \frac{n^3}{12}$ for $n \ge 2$, immediately removing the $\log n$ factor of \cite{DNPTV25} and the $n^{o(1)}$ loss of \cite{HPZ26}.
+
+\begin{corollary}[Sharp-order anticoncentration for distinct sequences]
+\label{cor:dnptv2}
+There exists an absolute constant $C > 0$ such that for every integer $n \ge 1$ and any two sequences $a = (a_1,\dots,a_n)$ and $b = (b_1,\dots,b_n)$ of $n$ distinct real numbers,
+\[
+  Q\!\left(\sum_{i=1}^n a_i b_{\pi(i)}\right) \le C\, n^{-5/2}.
+\]
+\end{corollary}
+
+For general two-sided multisets, the same framework removes the $(\log n)^2$ loss from \cite[Theorem~1.3]{HPZ26} and lowers the power threshold $M(A)M(B) \ge n^{3+\varepsilon}$ to a polylogarithmic threshold.
+
+\begin{theorem}[Two-sided multiset anticoncentration]
+\label{thm:hpz13}
+There exist absolute constants $C_*, C_2 > 0$ such that for every integer $n \ge 2$, any two $n$-element real multisets $A = (a_1,\dots,a_n)$ and $B = (b_1,\dots,b_n)$, and $\pi \sim \Unif(S_n)$,
+\[
+  M(A)\,M(B) \ge C_*\, n^3 (\log n)^9 \implies Q\!\left(\sum_{i=1}^n a_i b_{\pi(i)}\right) \le \frac{C_2\, n^{1/2}}{\sqrt{M(A)\,M(B)}}.
+\]
+In particular, for every $\varepsilon > 0$ there exists $N(\varepsilon) \in \N$ such that whenever $n \ge N(\varepsilon)$ and $M(A)M(B) \ge n^{3+\varepsilon}$, the bound $Q(\sum_{i=1}^n a_i b_{\pi(i)}) \le C_2 n^{1/2}/\sqrt{M(A)M(B)}$ holds with the same absolute constant $C_2$ independent of $\varepsilon$.
+\end{theorem}
+
+A core ingredient in the sparse regime of Theorem~\ref{thm:hpz12} is the following log-free i.i.d.\ Littlewood--Offord estimate for distinct weights and uniform draws from an arbitrary $n$-element real set, which may be of independent interest.
+
+\begin{theorem}[i.i.d.\ distinct-weight anticoncentration]
+\label{thm:conj-A1}
+There exists an absolute constant $C_3 > 0$ such that for all integers $n \ge 2$ and $\ell \ge 1$, every set $A \subset \R$ of $n$ distinct real numbers, every set $V = \{v_1,\dots,v_\ell\} \subset \R \setminus \{0\}$ of $\ell$ distinct nonzero real numbers, and $X_1,\dots,X_\ell \stackrel{\mathrm{i.i.d.}}{\sim} \Unif(A)$,
+\[
+  Q\!\left(\sum_{j=1}^\ell v_j X_j\right) \le \frac{C_3}{n\,\ell^{3/2}}.
+\]
+\end{theorem}
+
+Theorems~\ref{thm:hpz12} and~\ref{thm:hpz13} are order-sharp across multiplicity profiles (subject to the threshold in Theorem~\ref{thm:hpz13}): for nonincreasing multiplicity profiles $\lambda_1 \ge \dots \ge \lambda_r$ and $\mu_1 \ge \dots \ge \mu_s$, taking $A$ and $B$ to consist of $\lambda_i$ and $\mu_i$ copies of $i - 1$ respectively, and writing $S_A := \sum_{i=1}^n (a_i - \bar{a})^2$ and $S_B := \sum_{j=1}^n (b_j - \bar{b})^2$, we have $\Var(L(\pi)) = \frac{S_A S_B}{n-1} \le \frac{M(A)M(B)}{n-1}$ (as centering at the mean only reduces the second moment). Since $L(\pi)$ is integer-valued and takes at most $O(\sqrt{\Var(L(\pi))} + 1)$ values within two standard deviations of its mean, Chebyshev's inequality and the pigeonhole principle give $Q(L(\pi)) \gg n^{1/2}/\sqrt{M(A)M(B)}$ \cite[Section~1]{HPZ26} whenever $M(A)M(B) \ge n$ (specializing to $n^{-1} M(B)^{-1/2}$ when $A = \{0,\dots,n-1\}$). No explicit numerical values are given for $C_1, C_2, C_3, C_*$ because we invoke Rudnev's point--plane incidence theorem in $\F_p^3$ with unspecified constants; the sharpness of the polylogarithmic threshold exponent~$9$ in Theorem~\ref{thm:hpz13} is discussed in Section~\ref{sec:open}.
+
+\subsection{Overview of the method}
+
+To avoid the multiplicative energy bound \cite{RocheNewtonRudnev15}, we never count product-set energies. Instead, Section~\ref{sec:prelim} transfers real inputs into $\F_p$ for arbitrarily large odd primes $p$ via a splitting-prime ring homomorphism (Lemma~\ref{lem:splitting-prime}) and develops an entropy-based weak Roos inequality (Proposition~\ref{prop:weak-roos}) without appealing to permanent estimates \cite{Roos25}. Section~\ref{sec:incidence} applies Rudnev's point--plane incidence theorem \cite{Rudnev18,deZeeuw16} directly to adjacent Fourier level sets of $A$ in $\F_p$, controlling the multiplicative hit set in terms of a doubling ratio governed solely by $A$. A halving recursion over doubly logarithmically many dyadic scales then locates a single scale---depending only on $A$, $n$, $\ell$, and $p$, and independent of the weight set $V$---at which the hit set has optimal size (Proposition~\ref{prop:common-good-scale}). A unified finite-field Fourier decay lemma using Cauchy--Davenport and layer-cake integration (Proposition~\ref{prop:fp-decay}) cancels this scale identically, proving Theorem~\ref{thm:conj-A1}.
+
+To eliminate the $\sqrt{\log n}$ loss of dyadic pigeonholing in the permutation setting, Section~\ref{sec:hpz12} decomposes multisets into pairwise disjoint uniform blocks and aggregates conditional block probabilities via a discrete $\infty$-R\'enyi superadditivity inequality (Theorem~\ref{thm:renyi}) and multivariate Jensen's inequality (Lemma~\ref{lem:concave-f}). Substituting the weight-independent scale into Proposition~\ref{prop:weak-roos} averaged over random blocks via a self-bounded MGF inequality on $S_N$ (Theorem~\ref{thm:perm-mgf}) yields Theorem~\ref{thm:hpz12}. Section~\ref{sec:hpz13} extends this strategy to two-sided multisets via two-dimensional diagonal block trimming and a real-domain Sperner bound applied prior to transferring each block to $\F_p$, proving Theorem~\ref{thm:hpz13}. Section~\ref{sec:open} discusses open problems, and Appendix~\ref{app:lean} summarizes the Lean~4 formalization.
+
+\section{Preliminaries: Entropy MGF, Weak Roos, and Splitting Primes}
+\label{sec:prelim}
+
+Throughout, $\log$ denotes the natural logarithm, $\log_2 x := \log x / \log 2$, $[n] := \{1,\dots,n\}$, and $S_n$ is the symmetric group on $[n]$. For $x \in \R$, write $\distZ{x} := \inf_{k \in \Z} |x - k| \in [0, 1/2]$. For a random variable $X$ valued in $\mathbb{K} \in \{\R, \F_p\}$, write $Q_{\mathbb{K}}(X) := \sup_{t \in \mathbb{K}} \P(X = t)$ (omitting the subscript when $\mathbb{K} = \R$).
+
+\subsection{Self-bounded lower-tail MGF and weak Roos inequality}
+
+To control random-block Fourier averages without appealing to permanent estimates \cite{Roos25}, we establish a self-bounded lower-tail MGF inequality on $S_N$ via the entropy method \cite{BoucheronLugosiMassart13} and deduce a weak Roos inequality. Because only the positive drop $(f(\sigma) - f(\sigma \circ (i\;j)))_+$ enters the sensitivity weights $w_i(\sigma) + w_j(\sigma)$, the same inequality applies both to decoupling rows and columns in Proposition~\ref{prop:weak-roos} and to averaging the resulting Fourier exponent over uniformly random subsets in Sections~\ref{sec:hpz12}--\ref{sec:hpz13}.
+
+\begin{theorem}[Self-bounded lower-tail MGF on $S_N$]
+\label{thm:perm-mgf}
+Let $N \ge 2$ and let $f : S_N \to [0,\infty)$ be a nonnegative function. Suppose there exist constants $a, c > 0$ such that for every $\sigma \in S_N$:
+\begin{enumerate}
+  \item $f(\sigma) - f(\sigma \circ (i\;j)) \le c$ for every transposition $(i\;j)$ ($1 \le i < j \le N$);
+  \item there exist nonnegative weights $w_1(\sigma),\dots,w_N(\sigma) \ge 0$ with $\sum_{t=1}^N w_t(\sigma) \le a f(\sigma)$ such that $(f(\sigma) - f(\sigma \circ (i\;j)))_+ \le w_i(\sigma) + w_j(\sigma)$ for all $1 \le i < j \le N$.
+\end{enumerate}
+Set $A := 2a$. Then for $\pi \sim \Unif(S_N)$ and every $\lambda > 0$,
+\[
+  \E\bigl[e^{-\lambda f(\pi)}\bigr] \le \exp\!\bigl(-\kappa(\lambda; A, c)\,\E[f(\pi)]\bigr),
+  \qquad
+  \kappa(\lambda; A, c) := \lambda \exp\!\bigl(-A(e^{\lambda c} - 1)\bigr).
+\]
+Notice that $c \mapsto \kappa(\lambda; A, c)$ is strictly decreasing on $(0, \infty)$.
+\end{theorem}
+
+\begin{proof}
+Fix a revealing order $\tau \in S_N$, let $\cF_k^\tau := \sigma(\pi(\tau(1)),\dots,\pi(\tau(k)))$, and set $Y_k^\tau := \E[e^{-\lambda f(\pi)} \mid \cF_k^\tau]$. Since $Y_{N-1}^\tau = e^{-\lambda f(\pi)}$ and $\E[Y_k^\tau \log Y_{k-1}^\tau] = \E[Y_{k-1}^\tau \log Y_{k-1}^\tau]$, the entropy chain rule telescopes to
+\[
+  \Ent(e^{-\lambda f}) := \E[e^{-\lambda f}\log e^{-\lambda f}] - \E[e^{-\lambda f}]\log\E[e^{-\lambda f}]
+  = \sum_{k=1}^{N-1} \E\!\left[Y_k^\tau \log \frac{Y_k^\tau}{Y_{k-1}^\tau}\right].
+\]
+Put $\phi(u,v) := u\log(u/v) - u + v \ge 0$, which is jointly convex on $(0,\infty)^2$. For any positive reals $a_1,\dots,a_m$ with mean $\bar{a}$, concavity of $\log$ ($\frac{1}{m}\sum_s \log a_s \le \log\bar{a}$) gives $\frac{1}{m}\sum_r a_r\log(a_r/\bar{a}) \le \frac{1}{m^2}\sum_{r \ne s} \phi(a_r, a_s)$.
+
+Fix $k \in [N-1]$ and $m := N - k + 1$. Conditioned on $\cF_{k-1}^\tau$, let $R \subset [N]$ be the $m$ remaining values for $\pi(\tau(k)),\dots,\pi(\tau(N))$, and set $a_r := \E[e^{-\lambda f(\pi)} \mid \cF_{k-1}^\tau, \pi(\tau(k)) = r]$. For any distinct $r, s \in R$, given $\cF_{k-1}^\tau$ and $\pi(\tau(k)) = r$, there is a unique index $J(\pi, s) \in \{k+1,\dots,N\}$ with $\pi(\tau(J(\pi, s))) = s$, and $\pi' := \pi \circ (\tau(k)\;\tau(J(\pi, s)))$ has the exact conditional law of $\pi$ given $\cF_{k-1}^\tau$ and $\pi(\tau(k)) = s$. Applying joint convexity of $\phi$ to $(a_r, a_s)$, summing over $s \in R \setminus \{r\}$ (equivalently $j' := J(\pi, s) \in \{k+1,\dots,N\}$), averaging over $r \in R$, and taking expectation over $\cF_{k-1}^\tau$ gives
+\[
+  \E\!\left[Y_k^\tau \log \frac{Y_k^\tau}{Y_{k-1}^\tau}\right]
+  \le \frac{1}{N - k + 1}\sum_{j'=k+1}^N \E\!\left[\phi\bigl(e^{-\lambda f(\pi)},\, e^{-\lambda f(\pi^{(k,j')})}\bigr)\right],
+\]
+where $\pi^{(k,j')} := \pi \circ (\tau(k)\;\tau(j'))$.
+
+For fixed $(k, j')$, $(\pi, \pi') := (\pi, \pi^{(k,j')})$ is exchangeable. With $\psi(x) := e^x - x - 1$, splitting on $\{f(\pi) \ge f(\pi')\}$ and $\{f(\pi) < f(\pi')\}$, relabeling on the second event, and writing $\Delta_+ := (f(\pi) - f(\pi'))_+ \in [0,c]$ yields
+\begin{align*}
+  \E\!\left[\phi\bigl(e^{-\lambda f(\pi)}, e^{-\lambda f(\pi')}\bigr)\right]
+  &= \E\!\left[e^{-\lambda f(\pi)}\bigl(\psi(\lambda\Delta_+) + e^{\lambda\Delta_+}\psi(-\lambda\Delta_+)\bigr)\right] \\
+  &= \E\!\left[e^{-\lambda f(\pi)}\,\lambda\Delta_+(e^{\lambda\Delta_+}-1)\right] \\
+  &\le \lambda(e^{\lambda c} - 1)\,\E\!\left[e^{-\lambda f(\pi)}\bigl(w_{\tau(k)}(\pi) + w_{\tau(j')}(\pi)\bigr)\right].
+\end{align*}
+Summing over $k = 1,\dots,N-1$ and averaging over $\tau \sim \Unif(S_N)$, each $t \in [N]$ has $I := \tau^{-1}(t) \sim \Unif([N])$, so the coefficient of $w_t(\pi)$ averages to $\frac{2}{N}\sum_{k=1}^{N-1} \frac{N-k}{N-k+1} < 2$. Using $\sum_{t=1}^N w_t(\pi) \le a f(\pi)$ gives $\Ent(e^{-\lambda f}) \le A\lambda(e^{\lambda c} - 1)\,\E[f(\pi)e^{-\lambda f(\pi)}]$.
+
+Set $G(\lambda) := -\log\E[e^{-\lambda f(\pi)}]$. If $\mu := \E[f] = 0$, the claim is trivial; otherwise $G(\lambda) > 0$ for $\lambda > 0$, $G(0) = 0$, and $G'(0) = \mu$. Dividing by $\E[e^{-\lambda f}]$ gives, for all $t \in (0, \lambda]$ (using $1 + A(e^{tc}-1) \ge 1$ and convexity $\frac{e^{tc}-1}{t} \le \frac{e^{\lambda c}-1}{\lambda}$),
+\[
+  \frac{G'(t)}{G(t)} \ge \frac{1}{t} - \frac{A(e^{tc} - 1)}{t\bigl(1 + A(e^{tc} - 1)\bigr)}
+  \ge \frac{1}{t} - \frac{A(e^{\lambda c} - 1)}{\lambda}.
+\]
+Integrating from $\epsilon \in (0, \lambda)$ to $\lambda$ and letting $\epsilon \to 0^+$ (using $\lim_{\epsilon \to 0^+} G(\epsilon)/\epsilon = \mu$) yields $G(\lambda) \ge \lambda e^{-A(e^{\lambda c}-1)}\mu$. Monotonicity in $c$ is immediate from the explicit formula.
+\end{proof}
+
+\begin{proposition}[Weak Roos inequality]
+\label{prop:weak-roos}
+There exists an absolute constant $c_0 \in (0, 1/2]$ such that for every integer $u \ge 2$, every real $u \times u$ array $(a_{ik})_{1 \le i,k \le u}$, and every $\theta \in \R$,
+\[
+  \left|\E_{\sigma \sim \Unif(S_u)}\!\left[e^{2\pi i \theta \sum_{k=1}^u a_{k,\sigma(k)}}\right]\right|
+  \le \exp\!\left(-\frac{c_0}{u^3}\sum_{1 \le i,j,k,l \le u} \distZ{\theta(a_{ik} - a_{jk} - a_{il} + a_{jl})}^2\right).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $q := \lfloor u/2 \rfloor \ge 1$. Draw independent $\pi_1, \pi_2 \sim \Unif(S_u)$ and $\varepsilon_1,\dots,\varepsilon_q \stackrel{\mathrm{i.i.d.}}{\sim} \Unif(\{0,1\})$, and set $\tau_\varepsilon := \prod_{r:\varepsilon_r=1} (2r-1\;\;2r)$. Since the transpositions $(2r-1\;\;2r)$ are pairwise disjoint, $\sigma := \pi_2 \circ \tau_\varepsilon \circ \pi_1^{-1} \sim \Unif(S_u)$, and conditioned on $(\pi_1, \pi_2)$ the signs $\varepsilon_r$ act independently on disjoint pairs. Applying $|\cos(\pi x)| \le \sqrt{1 - 4\distZ{x}^2} \le e^{-2\distZ{x}^2}$ to each pair gives
+\[
+  \bigl|\E[e^{2\pi i \theta S_\sigma}]\bigr| \le \E_{\pi_1,\pi_2}\bigl[e^{-2 Z(\pi_1,\pi_2)}\bigr],
+  \qquad
+  Z(\pi_1,\pi_2) := \sum_{r=1}^q h_r(\pi_1, \pi_2),
+\]
+where $h_r(\pi_1, \pi_2) := h(\pi_1(2r-1),\pi_1(2r); \pi_2(2r-1),\pi_2(2r))$ and $h(i,j;k,l) := \distZ{\theta(a_{ik} - a_{jk} - a_{il} + a_{jl})}^2 \in [0, 1/4]$.
+
+For fixed $\pi_2$, $f(\pi_1) := Z(\pi_1,\pi_2)$ satisfies Theorem~\ref{thm:perm-mgf} with $c = 1/2$ and weights $w_{2r-1}(\pi_1) = w_{2r}(\pi_1) := h_r(\pi_1, \pi_2)$ ($w_u = 0$ if $u$ is odd), so $a = 2, A = 4$. Setting $\lambda_1 := \kappa(2; 4, 1/2) \in (0, 2)$ gives $\E_{\pi_1}[e^{-2Z}] \le \exp(-\lambda_1 \mu(\pi_2))$, where $\mu(\pi_2) := \E_{\pi_1}[Z(\pi_1,\pi_2)]$. Setting $\tilde{w}_{2r-1}(\pi_2) = \tilde{w}_{2r}(\pi_2) := \E_{\pi_1}[h_r(\pi_1,\pi_2)]$ ($\tilde{w}_u = 0$ if $u$ is odd), linearity of expectation, symmetry $h(i',j';k,l) = h(i',j';l,k)$, and $(\E X)_+ \le \E(X_+)$ show that $\mu(\pi_2)$ again satisfies Theorem~\ref{thm:perm-mgf} with $(a, A, c) = (2, 4, 1/2)$. Applying Theorem~\ref{thm:perm-mgf} at $\lambda = \lambda_1$ gives $\E_{\pi_1,\pi_2}[e^{-2Z}] \le \exp(-\lambda_2\,\E_{\pi_2}[\mu(\pi_2)])$ with $\lambda_2 := \kappa(\lambda_1; 4, 1/2) \in (0, 2)$. Since $4\lfloor u/2 \rfloor u \ge (u-1)^2$ for all $u \ge 2$ and $h = 0$ when $i = j$ or $k = l$,
+\[
+  \E_{\pi_2}[\mu(\pi_2)]
+  = \frac{\lfloor u/2 \rfloor}{u^2(u-1)^2}\sum_{i \ne j,\, k \ne l} h(i,j;k,l)
+  \ge \frac{1}{4u^3}\sum_{i,j,k,l=1}^u h(i,j;k,l),
+\]
+giving the claim with $c_0 := \lambda_2/4 \in (0, 1/2]$.
+\end{proof}
+
+\subsection{Splitting-prime transfer to \texorpdfstring{$\F_p$}{Fp}}
+
+To transfer real-valued problems into finite fields $\F_p$ for arbitrarily large odd primes $p$, we construct a ring homomorphism avoiding any prescribed finite set of nonzero differences.
+
+\begin{lemma}[Splitting-prime ring homomorphism]
+\label{lem:splitting-prime}
+Let $S \subset \R$ be a finite set, let $\Delta \subset \Z[S] \setminus \{0\}$ be a finite set of nonzero elements of the subring $\Z[S] \subset \R$, and let $P_0 \in \N$. Then there exist an odd prime $p > P_0$ and a ring homomorphism $\phi : \Z[S] \to \F_p$ such that $\phi(\delta) \ne 0$ for all $\delta \in \Delta$.
+\end{lemma}
+
+\begin{proof}
+Let $t_1,\dots,t_d \in S$ ($d \ge 0$) be a transcendence basis of $\Q(S)$ over $\Q$ (when $d = 0$, $\Z[t_1,\dots,t_d] = \Z$ and no integer specialization below is needed). By the primitive element theorem there exists $\beta \in \Z[S]$ with $\Q(S) = \Q(t_1,\dots,t_d)(\beta)$; rescaling $\beta$ by a nonzero polynomial in $\Z[t_1,\dots,t_d]$ if necessary, we may assume that $\beta$ satisfies a monic irreducible polynomial $F(t, X) \in \Z[t_1,\dots,t_d][X]$. Choose a nonzero common denominator $D(t) \in \Z[t_1,\dots,t_d]$ such that every $s \in S$ and every $\delta \in \Delta$ lies in $R_0 := \Z[t_1,\dots,t_d, D(t)^{-1}][\beta]$; since $F$ is monic in $X$, polynomial division shows that the kernel of $X \mapsto \beta$ over $\Z[t_1,\dots,t_d, D(t)^{-1}][X]$ is generated by $F$.
+
+For each $\delta \in \Delta$, writing $D(t)^{k_\delta} \delta = G_\delta(t, \beta)$ with $G_\delta \in \Z[t_1,\dots,t_d][X]$, irreducibility of $F$ gives $\gcd(F, G_\delta) = 1$ in $\Q(t_1,\dots,t_d)[X]$. Clearing denominators in the B\'ezout identity yields $U_\delta, V_\delta \in \Z[t_1,\dots,t_d][X]$ and a nonzero polynomial $N_\delta(t) \in \Z[t_1,\dots,t_d]$ with
+\[
+  U_\delta(t, X) F(t, X) + V_\delta(t, X) G_\delta(t, X) = N_\delta(t).
+\]
+Pick $m = (m_1,\dots,m_d) \in \Z^d$ at which $H(t) := D(t)\prod_{\delta \in \Delta} N_\delta(t)$ does not vanish, set $f(X) := F(m, X) \in \Z[X]$ (monic, $\deg f \ge 1$) and $M := |H(m)| \ge 1$ (taking $M := |D\prod_\delta N_\delta|$ when $d = 0$). If $f(0) = 0$, pick any odd prime $p > \max(P_0, M)$ and set $\bar{\beta} := 0 \in \F_p$. If $f(0) \ne 0$, let $Q_1$ be the product of all primes $\le \max(P_0, M, 2)$; for large $k \in \N$ the integer $f(k\, f(0) Q_1)/f(0)$ is congruent to $1 \pmod{Q_1}$ and has absolute value $> 1$, so it admits a prime divisor $p > \max(P_0, M, 2)$ with root $\bar{\beta} := k\, f(0) Q_1 \bmod p \in \F_p$.
+
+Since $p \nmid D(m)$ and $f(\bar{\beta}) \equiv 0 \pmod p$, the assignment $(t_1,\dots,t_d, \beta) \mapsto (m_1,\dots,m_d, \bar{\beta}) \bmod p$ defines a ring homomorphism $\phi : R_0 \to \F_p$. Evaluating the B\'ezout identity at $(m, \bar{\beta}) \bmod p$ gives $V_\delta(m, \bar{\beta}) G_\delta(m, \bar{\beta}) \equiv N_\delta(m) \not\equiv 0 \pmod p$, hence $\phi(\delta) \ne 0$ for all $\delta \in \Delta$. Restricting $\phi$ to $\Z[S]$ completes the proof.
+\end{proof}
+
+Because any ring homomorphism $\phi : \Z[S] \to \F_p$ preserves all polynomial equalities, we always have $Q_{\R}(X) \le Q_{\F_p}(\phi(X))$ for any polynomial combination $X$ of elements of $S$.
+
+\section{Finite-Field Incidence Bounds, Scale Selection, and Proof of Theorem~\ref{thm:conj-A1}}
+\label{sec:incidence}
+
+For an odd prime $p$ and a set $A \subset \F_p$ of size $n \ge 2$, define
+\[
+  \varphi_A(y) := \frac{1}{n}\sum_{a \in A} e^{2\pi i ay/p},
+  \qquad
+  d_A(y) := \sqrt{1 - |\varphi_A(y)|^2} \in [0, 1],
+  \qquad
+  B_p(r) := \{y \in \F_p : d_A(y) \le r\}.
+\]
+Direct expansion gives
+\begin{equation}
+\label{eq:dA-sin}
+  d_A(y)^2
+  = \frac{1}{2n^2}\sum_{a, b \in A} \bigl|e^{2\pi i ay/p} - e^{2\pi i by/p}\bigr|^2
+  = \frac{2}{n^2}\sum_{a, b \in A} \sin^2\!\left(\frac{\pi (a - b) y}{p}\right),
+\end{equation}
+so $|\varphi_A(y)| \le e^{-d_A(y)^2/2}$ and, by Minkowski's inequality on \eqref{eq:dA-sin}, $d_A$ is subadditive on $\F_p$: $d_A(y_1 + y_2) \le d_A(y_1) + d_A(y_2)$. For a weight set $V = \{v_1,\dots,v_\ell\} \subset \F_p^*$, $\alpha \in (0, 1]$, and $H \subset \F_p$, write
+\[
+  E(V, \alpha, H) := \{\theta \in \F_p : |\theta V \cap H| \ge \alpha\ell\},
+  \qquad
+  E^*(V, \alpha, H) := E(V, \alpha, H) \setminus \{0\}.
+\]
+
+\subsection{Point--plane incidences for multiplicative level sets}
+
+Our sole external incidence input is Rudnev's point--plane theorem in $\F_p^3$.
+
+\begin{theorem}[Rudnev {\cite[Theorem~3]{Rudnev18}}; de Zeeuw {\cite[Theorem~1.1]{deZeeuw16}}]
+\label{thm:rudnev}
+There exist absolute constants $C_{\mathrm{Rud}} > 0$ and $c_p \in (0, 3/4]$ such that for every odd prime $p$, every finite set of points $P \subset \F_p^3$, every finite set of planes $\Pi$ in $\F_p^3$, and every integer $k_{\mathrm{col}} \ge 1$: if $|P| \le |\Pi|$, $|P| \le c_p p^2$, and every affine line in $\F_p^3$ contains at most $k_{\mathrm{col}}$ points of $P$, then
+\[
+  I(P, \Pi) := \#\{(q, \pi) \in P \times \Pi : q \in \pi\}
+  \le C_{\mathrm{Rud}}\!\left(|P|^{1/2}|\Pi| + k_{\mathrm{col}}|\Pi|\right).
+\]
+\end{theorem}
+\noindent (Shrinking $c_p$ to lie in $(0, 3/4]$ and absorbing the difference between ``at most $k_{\mathrm{col}}$ points'' and ``no line contains $k_{\mathrm{col}}+1$ points'' into $C_{\mathrm{Rud}}$ leaves the theorem unchanged.)
+
+To bound $E(V, \alpha, H)$ without counting multiplicative energy, we lift the sum-product equation $vx + w = v'x' + w'$ ($x, x' \in E_0$, $v, v' \in V$, $w, w' \in H$) to incidences in $\F_p^3$ between points $(x, v', w') \in E_0 \times V \times H$ and planes $vX - x'Y - Z + w = 0$.
+
+\begin{lemma}[Multiplicative level-set incidence bound]
+\label{lem:adj-rudnev}
+Let $p$ be an odd prime, and let $V, E, H, G' \subset \F_p$ satisfy $0 \notin V$, $0 \notin E$, $|V| = \ell \ge 1$, $|E| \ge 1$, $H \subseteq G'$, $H + H \subseteq G'$, $g := |H|$, $g' := |G'|$, and
+\[
+  I(V, E; H) := \#\{(v, x) \in V \times E : vx \in H\} \ge \alpha \ell |E|
+\]
+for some $\alpha \in (0, 1]$. With $C_{\mathrm{Rud}} > 0$ and $c_p \in (0, 3/4]$ from Theorem~\ref{thm:rudnev}, set
+\[
+  C'_{\mathrm{Rud}} := \max(64 C_{\mathrm{Rud}}^2,\, 16 C_{\mathrm{Rud}}),
+  \qquad
+  c_2(\alpha) := \min\!\left(\sqrt{\frac{\alpha c_p}{2}},\; \sqrt{\frac{\alpha^4 c_p}{2 C'_{\mathrm{Rud}}}}\right).
+\]
+If $g' < c_2(\alpha) p$, then
+\[
+  |E| \le \frac{2 C'_{\mathrm{Rud}}}{\alpha^5 \ell} \cdot \frac{(g')^2}{g}.
+\]
+\end{lemma}
+
+\begin{proof}
+Set $E_1 := \{x \in E : |x V \cap H| \ge \frac{\alpha}{2}\ell\}$. By Markov, $|E_1| \ge \frac{\alpha}{2}|E| > 0$. Picking any $x \in E_1$ gives $\frac{\alpha}{2}\ell \le g$, so $\ell \le \frac{2}{\alpha}g$ (and $g \ge 1$). Similarly, for any nonempty $E_0 \subseteq E_1$, counting incidences between $V \subset \F_p^*$ and $E_0 \subset \F_p^*$ gives $\frac{\alpha}{2}\ell |E_0| \le \ell g$, hence $|E_0| \le \frac{2}{\alpha}g$.
+
+For any nonempty $E_0 \subseteq E_1$, let $r(y) := \#\{(x, v, w) \in E_0 \times V \times H : vx + w = y\}$. Whenever $vx \in H$ and $w \in H$, we have $vx + w \in H + H \subseteq G'$, so $\sum_{y \in G'} r(y) \ge I(V, E_0; H)\, g \ge \frac{\alpha}{2}\ell |E_0| g$. Cauchy--Schwarz on $G'$ gives
+\[
+  \frac{\alpha^2}{4}\ell^2 |E_0|^2 g^2 \le g' \sum_{y \in G'} r(y)^2 \le g' Q_0,
+\]
+where $Q_0 := \#\{(x, v, w, x', v', w') \in (E_0 \times V \times H)^2 : vx + w = v'x' + w'\}$.
+
+Define the point set $P := E_0 \times V \times H \subset \F_p^3$ (points $(x, v', w')$) and the plane set $\Pi := \{\pi_{v, x', w} : (v, x', w) \in V \times E_0 \times H\}$, where $\pi_{v, x', w} := \{(X, Y, Z) \in \F_p^3 : vX - x'Y - Z + w = 0\}$. Because the $Z$-coefficient is fixed at $-1$, distinct triples define distinct planes, so $|P| = |\Pi| = |E_0|\ell g$ and $I(P, \Pi) = Q_0$. Moreover, any affine line in $\F_p^3$ meets the product $E_0 \times V \times H$ in at most $k_{\mathrm{col}} := \max(|E_0|, \ell, g) \le \frac{2}{\alpha}g$ points.
+
+If $|E_0|\ell g \le c_p p^2$, Theorem~\ref{thm:rudnev} yields
+\[
+  \frac{\alpha^2}{4}\ell^2 |E_0|^2 g^2 \le g' C_{\mathrm{Rud}}\!\left((|E_0|\ell g)^{3/2} + \frac{2}{\alpha}g \cdot |E_0|\ell g\right),
+\]
+which implies (whichever term dominates, using $g \le g'$ and $\alpha \le 1$)
+\begin{equation}
+\label{eq:rudnev-E0}
+  |E_0|\ell g \le c_p p^2 \implies \ell |E_0| \le \frac{C'_{\mathrm{Rud}}}{\alpha^4}\cdot\frac{(g')^2}{g}.
+\end{equation}
+
+We claim that $|E_1|\ell g \le c_p p^2$ holds automatically. Suppose instead that $|E_1|\ell g > c_p p^2$. Since $g \le g' < c_2(\alpha)p$ and $\ell \le \frac{2}{\alpha}g$, we have $\ell g \le \frac{2}{\alpha}g^2 < c_p p^2$. Thus $T := \lfloor c_p p^2 / (\ell g) \rfloor$ satisfies $1 \le T < |E_1|$ and $T \ge \frac{c_p p^2}{2\ell g}$. Taking a $T$-element subset $E_0 \subseteq E_1$ in \eqref{eq:rudnev-E0} yields $\frac{c_p p^2}{2g} \le \ell T \le \frac{C'_{\mathrm{Rud}}}{\alpha^4}\frac{(g')^2}{g}$. Multiplying by $g$ gives $(g')^2 \ge \frac{\alpha^4 c_p}{2 C'_{\mathrm{Rud}}} p^2 \ge c_2(\alpha)^2 p^2$, contradicting $g' < c_2(\alpha)p$. Therefore $|E_1|\ell g \le c_p p^2$; applying \eqref{eq:rudnev-E0} to $E_0 = E_1$ and using $|E| \le \frac{2}{\alpha}|E_1|$ concludes the proof.
+\end{proof}
+
+\begin{lemma}[Level-set and hit-set bounds in $\F_p$]
+\label{lem:fp-measure-hit}
+Let $p$ be an odd prime and $A \subset \F_p$ with $|A| = n \ge 3$.
+\begin{enumerate}
+  \item For every $r \in (0, 1/\sqrt{2}]$, $|B_p(r)| \le \frac{4\sqrt{2}\, r p}{n} + 1$.
+  \item Set $N_0 := \max\bigl(3, \lceil 4/c_2(2/3) \rceil\bigr)$ and $K_0 := \max\bigl(1, 2 C'_{\mathrm{Rud}} / (2/3)^5\bigr)$. If $n > N_0$, $V \subset \F_p^*$ has size $\ell \ge 1$, and $r \in (0, 1/(2\sqrt{2})]$, then
+  \begin{equation}
+  \label{eq:hit-bound}
+    \bigl|E^*(V, 2/3, B_p(r))\bigr| \le K_0\cdot \frac{|B_p(2r)|^2}{\ell\, |B_p(r)|}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Parseval's identity gives $\frac{1}{p}\sum_{y \in \F_p} |\varphi_A(y)|^2 = \frac{1}{n}$. On $B_p(1/\sqrt{2})$ we have $|\varphi_A(y)|^2 \ge 1/2$, so $|B_p(1/\sqrt{2})| \le \frac{2p}{n} < p$ (as $n \ge 3$). For $r \in (0, 1/\sqrt{2}]$, set $k := \lfloor 1/(\sqrt{2}\,r) \rfloor \ge 1/(2\sqrt{2}\,r)$. Subadditivity of $d_A$ gives $k B_p(r) \subseteq B_p(1/\sqrt{2})$, and Cauchy--Davenport yields $|B_p(1/\sqrt{2})| \ge k|B_p(r)| - (k-1)$, hence $|B_p(r)| \le \frac{4\sqrt{2}\, rp}{n} + 1$.
+
+(2) Assume $E^* := E^*(V, 2/3, B_p(r)) \ne \emptyset$. Since $2r \le 1/\sqrt{2}$ and $n > N_0 \ge 4/c_2(2/3)$, $|B_p(2r)| \le |B_p(1/\sqrt{2})| \le \frac{2p}{n} < c_2(2/3)p$. Since $B_p(r) + B_p(r) \subseteq B_p(2r)$, Lemma~\ref{lem:adj-rudnev} at $\alpha = 2/3$ yields \eqref{eq:hit-bound}.
+\end{proof}
+
+\subsection{Weight-independent dyadic scale selection and unified Fourier decay}
+
+For an arithmetic progression $A = \{0,1,\dots,n-1\}$, the level set $B_p(r)$ behaves like a single interval of length $\asymp r p / n$ at every scale, so the incidence ratio $|B_p(2r)|^2/|B_p(r)|$ matches $O(rp/n)$ automatically. For an arbitrary set $A$, this estimate can fail at any given scale when the doubling ratio $|B_p(2r)|/|B_p(r)|$ is large. The next proposition shows that such growth cannot persist across consecutive dyadic scales $r_{j+1} = 2r_j$: if the normalized density $a_j := n|B_p(r_j)|/(pr_j)$ fails the desired bound at scale $r_j$, then $a_{j+1}^2 \gtrsim a_j$, which halves $\log(\Lambda^2/a_j)$ at each step and contradicts the universal Parseval bound $a_m \le 2\sqrt{2}$ within $m = \lceil \log_2 \log \ell \rceil$ steps. Because this recursion depends only on $(a_j)$ and not on $V$, the resulting scale $r_{j_0}$ is uniform over all $\ell$-element weight sets $V \subset \F_p^*$.
+
+\begin{proposition}[Weight-independent dyadic scale selection]
+\label{prop:common-good-scale}
+With $N_0$ and $K_0$ from Lemma~\ref{lem:fp-measure-hit}, set $\Omega_0 := 16\sqrt{2}\, e\, K_0$, and fix a sufficiently large absolute integer $L_0 > \Omega_0$ such that for all $\ell \ge L_0$, $m := \lceil \log_2 \log \ell \rceil \ge 4$ and $\frac{\ell - 2}{48(\log \ell)^2} \ge \frac{3}{2}\log \ell$. Let $n > N_0$ and $\ell \ge L_0$, and define the dyadic scales $r_j := 2^{j-m}/\sqrt{2}$ ($0 \le j \le m$), so that
+\[
+  \frac{1}{2\sqrt{2}\,\log\ell} < r_0 \le \frac{1}{\sqrt{2}\,\log\ell} < \frac{1}{2\sqrt{2}}
+  \qquad\text{and}\qquad
+  2r_j = r_{j+1} \le \frac{1}{\sqrt{2}} \quad (0 \le j < m).
+\]
+Then for every odd prime $p$ and every $n$-element set $A \subset \F_p$, there exists $j_0 \in \{0, 1, \dots, m-1\}$ (depending only on $A, n, \ell, p$, and independent of $V$) such that for every $\ell$-element set $V \subset \F_p^*$,
+\begin{equation}
+\label{eq:common-good-scale}
+  \bigl|E^*(V, 2/3, B_p(r_{j_0}))\bigr| \le \frac{\Omega_0\, r_{j_0}\, p}{n\ell}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For $0 \le j \le m$, put $a_j := \frac{n |B_p(r_j)|}{p r_j} > 0$, and for $0 \le j < m$ and any $\ell$-element $V \subset \F_p^*$, put $\Omega_j(V) := \frac{n\ell |E^*(V, 2/3, B_p(r_j))|}{p r_j}$. We have two uniform bounds:
+\begin{enumerate}
+  \item Counting incidences $(v, \theta) \in V \times E^*$ with $v\theta \in B_p(r_j)$ gives $\frac{2}{3}\ell |E^*| \le \ell |B_p(r_j)|$, so $\Omega_j(V) \le \frac{3}{2}\ell a_j$.
+  \item Lemma~\ref{lem:fp-measure-hit}(2) (with $r_{j+1} = 2r_j$) gives $\Omega_j(V) \le 4 K_0\, a_{j+1}^2 / a_j$.
+\end{enumerate}
+If any $j \in \{0,\dots,m-1\}$ satisfies $a_j \le \frac{2\Omega_0}{3\ell}$ or $4 K_0 a_{j+1}^2 / a_j \le \Omega_0$, setting $j_0 = j$ yields \eqref{eq:common-good-scale} uniformly over all $V$.
+
+Suppose for contradiction that neither occurs for any $0 \le j < m$. Setting $\Lambda^2 := \Omega_0 / (4 K_0) = 4\sqrt{2}\, e$, we have $a_{j+1}^2 > \Lambda^2 a_j$, so $\log(\Lambda^2/a_{j+1}) < \frac{1}{2}\log(\Lambda^2/a_j)$. Iterating gives $\log(\Lambda^2 / a_m) < 2^{-m}\log(\Lambda^2 / a_0)$. Since $a_0 > \frac{2\Omega_0}{3\ell} = \frac{8 K_0}{3\ell}\Lambda^2 \ge \frac{\Lambda^2}{\ell}$, we have $\Lambda^2/a_0 < \ell$; hence $2^{-m}\log(\Lambda^2/a_0) < 2^{-m}\log\ell \le 1$ (trivially so when $\Lambda^2/a_0 \le 1$). Thus $a_m > \Lambda^2 / e = 4\sqrt{2}$, contradicting Parseval's bound $|B_p(1/\sqrt{2})| \le 2p/n$, which gives $a_m \le 2\sqrt{2}$.
+\end{proof}
+
+The following elementary lemma packages the Cauchy--Davenport scale-cancellation and layer-cake integration step used throughout Sections~\ref{sec:incidence}--\ref{sec:hpz13}.
+
+\begin{proposition}[Finite-field Fourier decay from a single level-set bound]
+\label{prop:fp-decay}
+Let $p$ be an odd prime, let $H : \F_p \to [0, \infty)$ be a function such that $\sqrt{H}$ is subadditive on $\F_p$, and set $E_t := \{\theta \in \F_p : H(\theta) \le t\}$. Suppose $T_0 > 0$, $\alpha > 0$, and $c \ge 0$ satisfy
+\[
+  \frac{|E_{T_0}|}{p} \le \alpha + \frac{c}{p} < 1.
+\]
+Then for every $t \in (0, T_0]$, uniformly in $t$,
+\begin{equation}
+\label{eq:fp-decay-Et}
+  \frac{|E_t|}{p} \le \frac{2\alpha}{\sqrt{T_0}}\sqrt{t} + \frac{2c + 1}{p}.
+\end{equation}
+Consequently, for every $\kappa > 0$,
+\begin{equation}
+\label{eq:fp-decay-core}
+  \frac{1}{p}\sum_{\theta \in E_{T_0}} e^{-\kappa H(\theta)}
+  \le e^{-\kappa T_0}\frac{|E_{T_0}|}{p} + \frac{\alpha\sqrt{\pi}}{\sqrt{\kappa T_0}} + \frac{2c + 1}{p},
+\end{equation}
+and therefore
+\begin{equation}
+\label{eq:fp-decay-full}
+  \frac{1}{p}\sum_{\theta \in \F_p} e^{-\kappa H(\theta)}
+  \le \frac{\alpha\sqrt{\pi}}{\sqrt{\kappa T_0}} + e^{-\kappa T_0} + \frac{2c + 1}{p}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For any $t \in (0, T_0]$, put $k := \lfloor \sqrt{T_0/t} \rfloor$, so $k \ge 1$ and $k \ge \frac{1}{2}\sqrt{T_0/t}$. Subadditivity of $\sqrt{H}$ gives $k E_t \subseteq E_{k^2 t} \subseteq E_{T_0}$. Since $|E_{T_0}| < p$, Cauchy--Davenport yields $|E_t| - 1 \le |E_{T_0}|/k$, so
+\[
+  \frac{|E_t|}{p}
+  \le \frac{2\sqrt{t}}{\sqrt{T_0}}\left(\alpha + \frac{c}{p}\right) + \frac{1}{p}
+  \le \frac{2\alpha}{\sqrt{T_0}}\sqrt{t} + \frac{2c + 1}{p},
+\]
+using $\sqrt{t/T_0} \le 1$. By discrete layer-cake integration ($e^{-\kappa u} = e^{-\kappa T_0} + \kappa\int_u^{T_0} e^{-\kappa t}\,dt$ for $u \in [0, T_0]$),
+\begin{align*}
+  \frac{1}{p}\sum_{\theta \in E_{T_0}} e^{-\kappa H(\theta)}
+  &= e^{-\kappa T_0}\frac{|E_{T_0}|}{p} + \kappa\int_0^{T_0} e^{-\kappa t}\frac{|E_t|}{p}\,dt \\
+  &\le e^{-\kappa T_0}\frac{|E_{T_0}|}{p} + \frac{2\alpha\kappa}{\sqrt{T_0}}\int_0^\infty e^{-\kappa t}\sqrt{t}\,dt + \frac{2c+1}{p}\kappa\int_0^{T_0} e^{-\kappa t}\,dt,
+\end{align*}
+which gives \eqref{eq:fp-decay-core} since $\kappa\int_0^\infty e^{-\kappa t}\sqrt{t}\,dt = \sqrt{\pi}/(2\sqrt{\kappa})$. Adding the tail $\frac{1}{p}\sum_{\theta \notin E_{T_0}} e^{-\kappa H(\theta)} \le e^{-\kappa T_0}\frac{|E_{T_0}^c|}{p}$ combines the boundary term and tail into $e^{-\kappa T_0}$ and gives \eqref{eq:fp-decay-full}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:conj-A1}}
+
+We first prove the finite-field estimate and then transfer to $\R$ via Lemma~\ref{lem:splitting-prime}.
+
+\begin{lemma}[Finite-field i.i.d.\ distinct-weight bound]
+\label{lem:conjA1-fp}
+There exists an absolute constant $C_3 > 0$ such that for all integers $n \ge 2$ and $\ell \ge 1$, every sufficiently large odd prime $p \ge P_1(n, \ell)$, every $n$-element set $A \subset \F_p$, every $\ell$-element set $V \subset \F_p^*$, and $X_1,\dots,X_\ell \stackrel{\mathrm{i.i.d.}}{\sim} \Unif(A)$,
+\[
+  Q_{\F_p}\!\left(\sum_{j=1}^\ell v_j X_j\right) \le \frac{C_3}{n\,\ell^{3/2}} + \frac{C'_3(n, \ell)}{p},
+\]
+where $C'_3(n, \ell)$ depends only on $n, \ell$.
+\end{lemma}
+
+\begin{proof}
+Let $L_0$ be as in Proposition~\ref{prop:common-good-scale}. If $1 \le \ell < L_0$, conditioning on $X_2,\dots,X_\ell$ gives $Q_{\F_p}(\sum_{j=1}^\ell v_j X_j) \le \frac{1}{n} \le \frac{L_0^{3/2}}{n\ell^{3/2}}$. Assume henceforth that $\ell \ge L_0$, and set $\Phi_A(\theta) := \sum_{j=1}^\ell d_A(v_j\theta)^2$ (so $\sqrt{\Phi_A}$ is subadditive on $\F_p$). By finite Fourier inversion and $|\varphi_A(y)| \le e^{-d_A(y)^2/2}$,
+\begin{equation}
+\label{eq:fp-fourier-A1}
+  Q_{\F_p}\!\left(\sum_{j=1}^\ell v_j X_j\right)
+  \le \frac{1}{p}\sum_{\theta \in \F_p} \prod_{j=1}^\ell |\varphi_A(v_j \theta)|
+  \le \frac{1}{p}\sum_{\theta \in \F_p} e^{-\Phi_A(\theta)/2}.
+\end{equation}
+
+\smallskip
+\noindent\emph{Main case: $n > N_0$.}
+Let $j_0 \in \{0,\dots,m-1\}$ be given by Proposition~\ref{prop:common-good-scale}, and set $T_0 := \frac{1}{3}\ell r_{j_0}^2$. By Markov's inequality, every $\theta \in E_{T_0}$ lies in $E^*(V, 2/3, B_p(r_{j_0})) \cup \{0\}$, so \eqref{eq:common-good-scale} gives $|E_{T_0}|/p \le \frac{\Omega_0 r_{j_0}}{n\ell} + \frac{1}{p} < 1$ for large $p$. Applying \eqref{eq:fp-decay-core} of Proposition~\ref{prop:fp-decay} with $\kappa = 1/2$, $\alpha = \frac{\Omega_0 r_{j_0}}{n\ell}$, and $c = 1$ cancels $r_{j_0}$ in the integral term (and uses $r_{j_0} \le 1$ in the boundary term):
+\[
+  \frac{1}{p}\sum_{\theta \in E_{T_0}} e^{-\Phi_A(\theta)/2}
+  \le e^{-T_0/2}\left(\frac{\Omega_0}{n\ell} + \frac{1}{p}\right) + \frac{\sqrt{6\pi}\,\Omega_0}{n\,\ell^{3/2}} + \frac{3}{p}.
+\]
+On the tail $E_{T_0}^c$, factoring $\prod_{j=1}^\ell |\varphi_A(v_j\theta)| = \bigl(\prod_{j=1}^\ell |\varphi_A(v_j\theta)|\bigr)^{1 - 2/\ell} \bigl(\prod_{j=1}^\ell |\varphi_A(v_j\theta)|^2\bigr)^{1/\ell}$, bounding the first factor by $e^{-(1-2/\ell)T_0/2}$, and applying generalized H\"older's inequality and Parseval $\frac{1}{p}\sum_{\theta \in \F_p} |\varphi_A(v_j\theta)|^2 = \frac{1}{n}$ to the second factor gives
+\[
+  \frac{1}{p}\sum_{\theta \notin E_{T_0}} \prod_{j=1}^\ell |\varphi_A(v_j\theta)|
+  \le \frac{e^{-(1-2/\ell)T_0/2}}{n}.
+\]
+Since $r_{j_0} \ge r_0 > \frac{1}{2\sqrt{2}\,\log\ell}$, our choice of $L_0$ ensures $(1 - 2/\ell)T_0/2 > \frac{\ell - 2}{48(\log\ell)^2} \ge \frac{3}{2}\log\ell$, so $e^{-T_0/2} \le e^{-(1-2/\ell)T_0/2} \le \ell^{-3/2}$. Combining both parts yields $\bigl((\sqrt{6\pi}+1)\Omega_0 + 1\bigr)/(n\ell^{3/2}) + 4/p$.
+
+\smallskip
+\noindent\emph{Small-$n$ case: $2 \le n \le N_0$.}
+Pick distinct $a_1, a_2 \in A$ and set $\delta := a_2 - a_1 \in \F_p^*$. By \eqref{eq:dA-sin}, $\Phi_A(\theta) \ge \frac{4}{n^2} H_2(\theta)$, where $H_2(\theta) := \sum_{j=1}^\ell \sin^2(\pi\delta v_j \theta / p)$ has $\sqrt{H_2}$ subadditive. For $s \in (0, 1)$, let $B_2(s) := \{y \in \F_p : |\sin(\pi\delta y/p)| \le s\}$. Using $|\sin(\pi u)| \le \pi\distZ{u}$ and $\frac{1}{\pi}\arcsin(s) \le \frac{s}{2}$ on $[0, 1]$, we have $\frac{sp}{\pi} \le |B_2(s)| \le sp + 1$ for large $p$. Set $r_* := c_2(2/3)/4$; since $c_p \le 3/4$, $c_2(2/3) \le 1/2$, so $2r_* \le 1/4 < 1$. For large $p$, $|B_2(2r_*)| < c_2(2/3)p$ and $B_2(r_*) + B_2(r_*) \subseteq B_2(2r_*)$, so Lemma~\ref{lem:adj-rudnev} yields
+\[
+  |E^*(V, 2/3, B_2(r_*))|
+  \le K_0 \frac{(2r_* p + 1)^2}{\ell (r_* p / \pi)}
+  \le \frac{5\pi K_0 r_*}{\ell}\, p
+\]
+for sufficiently large $p$. With $T_0 := \frac{1}{3}\ell r_*^2$, Markov gives $\{\theta : H_2(\theta) \le T_0\} \subseteq E^*(V, 2/3, B_2(r_*)) \cup \{0\}$, of density at most $\frac{5\pi K_0 r_*}{\ell} + \frac{1}{p} < 1$ (since $\ell \ge L_0 > \Omega_0 > 5\pi K_0 r_*$). Applying \eqref{eq:fp-decay-full} of Proposition~\ref{prop:fp-decay} to $H_2$ at $\kappa := 2/n^2$ cancels $r_*$ and gives
+\[
+  Q_{\F_p}\!\left(\sum_{j=1}^\ell v_j X_j\right)
+  \le \frac{5\pi\sqrt{3\pi}\, K_0\, n}{\sqrt{2}\,\ell^{3/2}} + e^{-2\ell r_*^2 / (3 N_0^2)} + \frac{3}{p}
+  \le \frac{C(N_0)}{n\,\ell^{3/2}} + \frac{3}{p},
+\]
+using $n \le N_0^2 / n$ and $e^{-2\ell r_*^2 / (3 N_0^2)} = O_{N_0}(1/(n\ell^{3/2}))$. Taking $C_3$ to be the maximum across all three regimes completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:conj-A1}]
+Given distinct $A = \{a_1,\dots,a_n\} \subset \R$ and distinct $V = \{v_1,\dots,v_\ell\} \subset \R \setminus \{0\}$, set $S := A \cup V$ and
+\[
+  \Delta := \{a_i - a_j : 1 \le i < j \le n\} \cup V \cup \{v_i - v_j : 1 \le i < j \le \ell\} \subset \Z[S] \setminus \{0\}.
+\]
+For every threshold $P \ge P_1(n, \ell)$, Lemma~\ref{lem:splitting-prime} produces an odd prime $p > P$ and a ring homomorphism $\phi : \Z[S] \to \F_p$ nonvanishing on $\Delta$. Hence $|\phi(A)| = n$, $|\phi(V)| = \ell$, $0 \notin \phi(V)$, and Lemma~\ref{lem:conjA1-fp} gives $Q_{\R}(\sum_{j=1}^\ell v_j X_j) \le C_3/(n\ell^{3/2}) + C'_3(n,\ell)/p$. Letting $P \to \infty$ completes the proof.
+\end{proof}
+
+\section{Aggregation Tools and Proof of Theorem~\ref{thm:hpz12}}
+\label{sec:hpz12}
+
+\subsection{Discrete \texorpdfstring{$\infty$-R\'enyi}{infinity-Renyi} superadditivity and dyadic blocks}
+
+\begin{proposition}[Weighted ${[n]}^k$ anticoncentration and Kesten inequality]
+\label{prop:nk-kesten}
+Set $A_0 := 1 + 3\sqrt{3/2}$.
+\begin{enumerate}
+  \item For all integers $n \ge 2$, $k \ge 1$, any $n$-element distinct real sets $A_1,\dots,A_k \subset \R$, nonzero reals $b_1,\dots,b_k \in \R\setminus\{0\}$, and independent random variables $X_r \sim \Unif(A_r)$ ($1 \le r \le k$),
+  \[
+    Q\!\left(\sum_{r=1}^k b_r X_r\right) \le Q\!\left(\Unif(\{0,\dots,n-1\})^{*k}\right) \le \frac{A_0}{n\sqrt{k}}.
+  \]
+  \item For any integer $k \ge 1$, any $q \in (0, 1/2]$, and independent finitely-supported real random variables $Y_1,\dots,Y_k$ with $Q(Y_j) \le q$ for all $j \in [k]$,
+  \[
+    Q\!\left(\sum_{j=1}^k Y_j\right) \le \frac{2 A_0\, q}{\sqrt{k}}.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) For each $r \in [k]$, sort $A_r$ as $a_{r,1} < \dots < a_{r,n}$ and put $c_{r,i} := b_r a_{r,i}$ if $b_r > 0$ and $b_r a_{r,n+1-i}$ if $b_r < 0$. Each $i \mapsto c_{r,i}$ is strictly increasing on $[n]$, so for any $x \in \R$, $\{(i_1,\dots,i_k) \in [n]^k : \sum_{r=1}^k c_{r,i_r} = x\}$ is an antichain under the coordinatewise order. By induction on $k$ via L-shaped chains, $[n]^k$ admits a saturated symmetric chain decomposition, giving the first inequality.
+
+For the second, let $U_j \stackrel{\mathrm{i.i.d.}}{\sim} \Unif(\{0,\dots,n-1\})$, $m := \lfloor n/2 \rfloor \ge n/3$, $J := \{j \in [k] : U_j < 2m\}$, and $r := |J| \sim \Bin(k, \alpha)$ with $\alpha := 2m/n \ge 2/3$. On $\{r = 0\}$, $\P(r=0) \le n^{-1} 3^{-(k-1)} \le (n\sqrt{k})^{-1}$ (and $0$ for even $n$). On $\{r \ge 1\}$, write $U_j = m\xi_j + R_j$ with independent $\xi_j \sim \Unif(\{0,1\})$ and $R_j \sim \Unif(\{0,\dots,m-1\})$. Conditioning on $J$, $(U_j)_{j \notin J}$, and $(R_j)_{j \in J \setminus \{\min J\}}$, Euclidean division by $m$ uniquely determines $R_{\min J}$ and $\sum_{j \in J} \xi_j$ from $\sum_{j=1}^k U_j = x$, giving conditional probability at most $m^{-1} 2^{-r}\binom{r}{\lfloor r/2 \rfloor} \le m^{-1}(r+1)^{-1/2}$ (verified for all $r \ge 1$ by induction on $r$). By Cauchy--Schwarz and $\E[(r+1)^{-1}] = (1-(1-\alpha)^{k+1})/((k+1)\alpha) \le 3/(2k)$,
+\[
+  Q\!\left(\sum_{j=1}^k U_j\right) \le \frac{1}{n\sqrt{k}} + \frac{3}{n}\sqrt{\frac{3}{2k}} = \frac{A_0}{n\sqrt{k}}.
+\]
+
+(2) Put $m := \lfloor 1/q \rfloor \ge 2$, so $m > 1/(2q)$. For each $j \in [k]$, let $Y_j$ have ordered support $x_1 < \dots < x_s$, point masses $\alpha_i \le 1/m$, and cumulative sums $F_0 := 0$, $F_i := \sum_{t=1}^i \alpha_t$, and define $\phi_j(u) := x_i$ on $[F_{i-1}, F_i)$. Then $\phi_j((V_j+R_j)/m) \stackrel{d}{=} Y_j$ for independent $V_j \sim \Unif(\{0,\dots,m-1\})$ and $R_j \sim \Unif([0,1))$, and for every $r \in [0,1)$ the map $v \mapsto \phi_j((v+r)/m)$ is strictly increasing on $\{0,\dots,m-1\}$. Conditioned on $R_1,\dots,R_k$, the variables $\phi_j((V_j+R_j)/m)$ are independent and uniform on $m$-element distinct sets $A_j(R_j)$; averaging part~(1) over $R_1,\dots,R_k$ yields $A_0/(m\sqrt{k}) \le 2A_0 q/\sqrt{k}$ (cf.\ \cite{Kesten69}).
+\end{proof}
+
+For Gaussian or arithmetic-progression variables, the inverse-square concentration $Q(Y_r)^{-2}$ is comparable to $\Var(Y_r)$, which is additive under independent convolution. To combine heterogeneous blocks at the optimal $\ell^{-2}$ scale without losing a $\sqrt{\log n}$ factor from dyadic pigeonholing, we apply generalized H\"older's inequality to the Fourier integral with exponents $p_r$ chosen inversely proportional to $Q(Y_r)^2$, equalizing the $L^{p_r}$ contribution of every factor.
+
+\begin{theorem}[Discrete $\infty$-R\'enyi superadditivity]
+\label{thm:renyi}
+Set $B_0 := 2\sqrt{2}\, A_0$. For any integer $m \ge 1$ and independent finitely-supported real random variables $Y_1,\dots,Y_m$ with $Q(Y_r) \le 1/2$ for all $r \in [m]$,
+\[
+  Q\!\left(\sum_{r=1}^m Y_r\right) \le \frac{B_0}{\sqrt{\sum_{r=1}^m Q(Y_r)^{-2}}}.
+\]
+\end{theorem}
+
+\begin{proof}
+Write $S := \sum_{r=1}^m Q(Y_r)^{-2}$. If some $r^*$ satisfies $Q(Y_{r^*})^{-2} > S/2$, then $Q(\sum_{r=1}^m Y_r) \le Q(Y_{r^*}) < \sqrt{2}\, S^{-1/2} < B_0 S^{-1/2}$. Otherwise, setting $w_r := Q(Y_r)^{-2}/S \in (0, 1/2]$ and $p_r := 1/w_r \ge 2$ gives $\sum_{r=1}^m 1/p_r = 1$ and $k_r := \lfloor p_r/2 \rfloor > p_r/4$. Set $K := \max(m, \max_{1 \le r \le m} 2k_r)$, choose a Freiman $K$-isomorphism $\psi : \bigcup_{r=1}^m \supp(Y_r) \to \Z$ \cite[Lemma~5.25]{TaoVu06}, and set $Z_r := \psi(Y_r)$, preserving $Q(Z_r) = Q(Y_r)$, $Q(\sum Y_r) = Q(\sum Z_r)$, and all $2k_r$-fold sum coincidences. With $\varphi_r(\theta) := \E[e^{2\pi i \theta Z_r}]$, Fourier inversion and generalized H\"older's inequality yield
+\[
+  Q\!\left(\sum_{r=1}^m Z_r\right) \le \int_0^1 \prod_{r=1}^m |\varphi_r(\theta)|\, d\theta
+  \le \prod_{r=1}^m \left(\int_0^1 |\varphi_r(\theta)|^{p_r}\, d\theta\right)^{w_r}.
+\]
+Since $|\varphi_r|^{p_r} \le |\varphi_r|^{2k_r}$ and $\int_0^1 |\varphi_r|^{2k_r} = \P(\sum_{j=1}^{k_r} Z_r^{(j)} - \sum_{j=1}^{k_r} \widetilde{Z}_r^{(j)} = 0)$, Proposition~\ref{prop:nk-kesten}(2) applied to $2k_r$ independent variables with $q = Q(Z_r) \le 1/2$ yields
+\[
+  \int_0^1 |\varphi_r(\theta)|^{p_r}\, d\theta
+  \le \frac{2 A_0\, Q(Z_r)}{\sqrt{2k_r}}
+  \le \frac{2\sqrt{2}\, A_0\, Q(Z_r)}{\sqrt{p_r}}
+  = \frac{B_0}{\sqrt{S}}.
+\]
+Taking the weighted geometric mean over $r = 1,\dots,m$ concludes the proof.
+\end{proof}
+
+\begin{lemma}[Concavity of the inverse-$\ell^2$ aggregator]
+\label{lem:concave-f}
+For any finite nonempty set $S$, the function $f(z) := (\sum_{d \in S} z_d^{-2})^{-1/2}$ is coordinatewise strictly increasing and concave on $(0,\infty)^S$. Consequently, for any finite-state random vector $Z = (Z_d)_{d \in S} \in (0,\infty)^S$ with arbitrary joint dependencies, $\E[f(Z)] \le f(\E[Z])$.
+\end{lemma}
+
+\begin{proof}
+For $x, y \in (0,\infty)^S$, let $\alpha = f(x)$, $\beta = f(y)$, and $\theta = \alpha/(\alpha+\beta) \in (0,1)$. Convexity of $t \mapsto t^{-2}$ on $(0,\infty)$ gives $\sum_{d \in S} ((x_d+y_d)/(\alpha+\beta))^{-2} \le \theta + (1-\theta) = 1$, so $f(x+y) \ge f(x) + f(y)$. Positive homogeneity then gives concavity, and finite induction yields $\E[f(Z)] \le f(\E[Z])$.
+\end{proof}
+
+\begin{lemma}[Disjoint uniform dyadic blocks]
+\label{lem:dyadic-blocks}
+Let $A$ be a non-constant $n$-element real multiset with distinct values $x_1,\dots,x_s$ ($s \ge 2$) and multiplicities $\mu_1 \ge \dots \ge \mu_s \ge 1$. For $t \in [\mu_1]$, set $\ell_t := \#\{i \in [s] : \mu_i \ge t\}$, and for $c \ge 1$ define $T_c := \{t \in [\mu_1] : 2^c \le \ell_t < 2^{c+1}\}$, $m_c := |T_c|$, and $r_c := 2^c \ge 2$. Then there exist pairwise disjoint index subsets $J_c \subset [n]$ (for $c \ge 1$ with $m_c \ge 1$) of sizes $v_c := |J_c| = m_c r_c$ such that:
+\begin{enumerate}
+  \item $A_c := \{a_i : i \in J_c\}$ consists of $m_c$ exact copies of $A'_c := \{x_1,\dots,x_{r_c}\}$;
+  \item $\sum_{c \ge 1} v_c \le n$;
+  \item $E_A := \sum_{c \ge 1} m_c r_c^3 > \frac{3}{8} M(A)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Identify the $\mu_i$ copies of $x_i$ with $(x_i,1),\dots,(x_i,\mu_i)$ and put $J_c := \{(x_i, t) : 1 \le i \le r_c,\, t \in T_c\}$. Since $t \in T_c$ implies $\ell_t \ge r_c$, every $(x_i, t)$ is valid, and disjointness of the $T_c$ yields (1) and (2). Summing along rows of the Young diagram gives
+\[
+  M(A) = \sum_{i=2}^s (i-1)^2 \mu_i = \sum_{t:\,\ell_t \ge 2} \frac{(\ell_t-1)\ell_t(2\ell_t-1)}{6}
+  < \frac{1}{3}\sum_{c \ge 1}\sum_{t \in T_c} (2r_c)^3 = \frac{8}{3}\sum_{c \ge 1} m_c r_c^3. \qedhere
+\]
+\end{proof}
+
+\subsection{Sparse regime (\texorpdfstring{$1 \le n - \mu_1 \le \sqrt{n}$}{1 <= n - mu1 <= sqrt(n)})}
+
+For nonzero real weights $b_1,\dots,b_k \in \R \setminus \{0\}$ with distinct-value multiplicities $m_1 \ge \dots \ge m_s \ge 1$, define $M_{\mathrm{act}}(b) := \sum_{i=1}^s i^2 m_i$. If $B$ is an $n$-element multiset with mode $b_0$ of multiplicity $\mu_1 < n$ and $b'$ consists of the $k := n - \mu_1$ nonzero entries of $B - b_0$, then $M_{\mathrm{act}}(b') = M(B)$.
+
+\begin{lemma}[Multiset-to-distinct reduction]
+\label{lem:local-multiset}
+For all integers $n \ge 2$ and $k \ge 1$, every distinct $n$-element set $A \subset \R$, every nonzero real multiset $b' = (b'_1,\dots,b'_k)$, and $X_1,\dots,X_k \stackrel{\mathrm{i.i.d.}}{\sim} \Unif(A)$,
+\[
+  Q\!\left(\sum_{j=1}^k b'_j X_j\right) \le \frac{B_0 C_3}{n\sqrt{M_{\mathrm{act}}(b')}}.
+\]
+\end{lemma}
+
+\begin{proof}
+Partition $[k]$ into $m_1$ disjoint layers $L_1,\dots,L_{m_1}$ by placing in $L_r$ one copy of each distinct value $i \in [s]$ with $m_i \ge r$. Each layer has size $\ell_r = \#\{i : m_i \ge r\} \ge 1$, pairwise distinct nonzero weights, and satisfies $M_{\mathrm{act}}(b') = \sum_{r=1}^{m_1} \frac{\ell_r(\ell_r+1)(2\ell_r+1)}{6} \le \sum_{r=1}^{m_1} \ell_r^3$. Setting $Y_r := \sum_{j \in L_r} b'_j X_j$, the $Y_r$ are independent with $Q(Y_r) \le 1/n \le 1/2$ and $Q(Y_r)^{-2} \ge n^2 \ell_r^3 / C_3^2$ by Theorem~\ref{thm:conj-A1}. Applying Theorem~\ref{thm:renyi} yields the claim.
+\end{proof}
+
+When $1 \le k := n - \mu_1 \le \sqrt{n}$, shifting $B$ by its mode leaves $k$ nonzero entries $b'_1,\dots,b'_k$. Coupling a uniform distinct $k$-tuple from $A$ to $k$ i.i.d.\ uniform draws from $A$ succeeds with probability at least $1 - \frac{k(k-1)}{2n} \ge \frac{1}{2}$, so Lemma~\ref{lem:local-multiset} gives
+\begin{equation}
+\label{eq:hpz12-sparse}
+  Q\!\left(\sum_{i=1}^n a_i b_{\pi(i)}\right) \le 2 Q\!\left(\sum_{j=1}^k b'_j X_j\right) \le \frac{2 B_0 C_3}{n\sqrt{M(B)}}.
+\end{equation}
+
+\subsection{Dense regime (\texorpdfstring{$k > \sqrt{n}$}{k > sqrt(n)}) and proof of Theorem~\ref{thm:hpz12}}
+
+When $k > \sqrt{n}$, a black-box i.i.d.\ bound cannot control a permutation block directly. Instead, we combine Propositions~\ref{prop:weak-roos}, \ref{prop:common-good-scale}, and~\ref{prop:fp-decay} with Theorem~\ref{thm:perm-mgf}.
+
+\begin{lemma}[Block-averaged one-sided Fourier bound]
+\label{lem:dense-block-hpz12}
+There exist absolute constants $C_{\mathrm{blk}} > 0$ and $N_{\mathrm{blk}} \in \N$ such that for every integer $n \ge N_{\mathrm{blk}}$, every $n$-element distinct real set $A = \{a_1,\dots,a_n\}$, every uniform multiset $B_d$ consisting of $m \ge 1$ copies of $r \ge 2$ distinct real values $B'_d$ with total size $u := mr$ satisfying $n^{1/10} \le u \le n$, and a uniformly random $u$-element subset $I \sim \Unif\binom{[n]}{u}$,
+\[
+  \E_{I}\!\left[Q_{\R}\!\left(\sum_{t=1}^u a_{I(t)} b_{\sigma(t)} \,\middle|\, I\right)\right]
+  \le \frac{C_{\mathrm{blk}}}{n\sqrt{m r^3}},
+\]
+where $\sigma \sim \Unif(S_u)$ is independent of $I$.
+\end{lemma}
+
+\begin{proof}
+Set $c_1 := c_0 / \pi^2$ and $\kappa_1 := \kappa(1; 4, 2c_1) > 0$. Fix an absolute integer $N_{\mathrm{blk}} > N_0$ large enough that for all $n \ge N_{\mathrm{blk}}$,
+\[
+  \frac{\kappa_1 c_1}{384}\frac{n^{1/10}}{(\log n)^2} \ge 3\log n
+  \qquad\text{and}\qquad
+  \frac{\kappa_1 c_1}{16 L_0^2}\, n^{1/10} \ge 3\log n.
+\]
+Apply Lemma~\ref{lem:splitting-prime} to $S := A \cup B'_d$ and the nonzero differences in $A$ and $B'_d$ to obtain an arbitrarily large odd prime $p$ and a ring homomorphism $\phi : \Z[S] \to \F_p$ mapping $A, B'_d$ injectively to $A_p, \mathcal{B}_p \subset \F_p$. Write $Y_I := \sum_{t=1}^u \phi(a_{I(t)}) \phi(b_{\sigma(t)}) \in \F_p$. By Fourier inversion on $\F_p$, Proposition~\ref{prop:weak-roos}, and $\distZ{x}^2 \ge \pi^{-2}\sin^2(\pi x)$,
+\[
+  Q_{\F_p}(Y_I \mid I) \le \frac{1}{p}\sum_{\theta \in \F_p} e^{-F_I(\theta)},
+  \qquad
+  F_I(\theta) := \frac{c_1}{u^3}\sum_{x, x' \in I}\sum_{y, y' \in B_d} \sin^2\!\left(\frac{\pi\theta(x - x')(y - y')}{p}\right),
+\]
+identifying $x \in I$ with $\phi(a_x) \in A_p$ and summing $y, y'$ over $B_d$ with multiplicity $m$.
+
+Viewing $I = \{\pi(1),\dots,\pi(u)\}$ for $\pi \sim \Unif(S_n)$, $f(\pi) := F_I(\theta)$ satisfies Theorem~\ref{thm:perm-mgf} with $c = 2c_1$, $w_t = 0$ for $t > u$, and $w_t(\pi) := \frac{2c_1}{u^3}\sum_{x' \in I}\sum_{y, y' \in B_d} \sin^2(\pi\theta(\phi(a_{\pi(t)})-\phi(a_{x'}))(y-y')/p)$ ($1 \le t \le u$), giving $a = 2, A = 4$. Theorem~\ref{thm:perm-mgf} at $\lambda = 1$ yields $\E_I[e^{-F_I(\theta)}] \le \exp(-\kappa_1\,\E_I[F_I(\theta)])$ (trivially so if $u = n$, as $\kappa_1 < 1$). By pair counting over $I \sim \Unif\binom{[n]}{u}$ (probability $\frac{u(u-1)}{n(n-1)} \ge \frac{u^2}{2n^2}$ for $u \ge 2$) and \eqref{eq:dA-sin},
+\[
+  \E_I[F_I(\theta)] \ge \frac{c_1}{4}\,\frac{m}{r}\sum_{b, b' \in \mathcal{B}_p} d_{A_p}(\theta(b - b'))^2 =: H(\theta),
+\]
+where $\sqrt{H}$ is subadditive on $\F_p$. By Fubini, $\E_I[Q_{\F_p}(Y_I \mid I)] \le \frac{1}{p}\sum_{\theta \in \F_p} e^{-\kappa_1 H(\theta)}$. Write $B_p(s) := \{y \in \F_p : d_{A_p}(y) \le s\}$.
+
+\smallskip
+\noindent\emph{Case A: $r - 1 \ge L_0$.}
+For each $b_0 \in \mathcal{B}_p$, set $V_{b_0} := \{b - b_0 : b \in \mathcal{B}_p \setminus \{b_0\}\} \subset \F_p^*$ (size $\ell := r - 1 \ge L_0$) and $H_{b_0}(\theta) := \frac{c_1}{4} m \sum_{v \in V_{b_0}} d_{A_p}(\theta v)^2$, so $H(\theta) = \frac{1}{r}\sum_{b_0 \in \mathcal{B}_p} H_{b_0}(\theta)$. Proposition~\ref{prop:common-good-scale} gives a single scale $r_{j_0}$ (independent of $b_0$) satisfying \eqref{eq:common-good-scale} for every $V_{b_0}$. Set $T_0 := \frac{c_1}{48} u r_{j_0}^2$. If $H(\theta) \le T_0$, then Markov over $b_0$ gives $H_{b_0}(\theta) \le 2T_0$ for at least $r/2$ choices of $b_0$, and for each such $b_0$ (using $r \le 2\ell$) we have $\theta \in E^*(V_{b_0}, 2/3, B_p(r_{j_0})) \cup \{0\}$. Double-counting gives
+\[
+  \frac{|E_{T_0}|}{p} \le \frac{2}{r}\sum_{b_0 \in \mathcal{B}_p}\left(\frac{\Omega_0 r_{j_0}}{n\ell} + \frac{1}{p}\right)
+  \le \frac{4\Omega_0 r_{j_0}}{n r} + \frac{2}{p} < 1
+\]
+for large $p$. Applying \eqref{eq:fp-decay-full} of Proposition~\ref{prop:fp-decay} with $\alpha = \frac{4\Omega_0 r_{j_0}}{nr}$, $c = 2$, and $\kappa = \kappa_1$ cancels $r_{j_0}$ and gives
+\[
+  \frac{1}{p}\sum_{\theta \in \F_p} e^{-\kappa_1 H(\theta)}
+  \le \frac{16\sqrt{3\pi}\,\Omega_0}{\sqrt{\kappa_1 c_1}\, n\sqrt{m r^3}} + e^{-\kappa_1 T_0} + \frac{5}{p},
+\]
+using $r\sqrt{u} = \sqrt{m r^3}$. Since $r_{j_0} \ge r_0 > \frac{1}{2\sqrt{2}\,\log r} \ge \frac{1}{2\sqrt{2}\,\log n}$ and $u \ge n^{1/10}$, our choice of $N_{\mathrm{blk}}$ gives $\kappa_1 T_0 \ge 3\log n$, so $e^{-\kappa_1 T_0} \le n^{-3} \le (n\sqrt{mr^3})^{-1}$.
+
+\smallskip
+\noindent\emph{Case B: $2 \le r \le L_0$.}
+Pick distinct $b_1, b_2 \in \mathcal{B}_p$ and set $\delta := b_1 - b_2 \in \F_p^*$. Keeping only $(b_1, b_2)$ and $(b_2, b_1)$ gives $H(\theta) \ge \frac{c_1}{2}\frac{m}{r} d_{A_p}(\theta\delta)^2$. Set $T_1 := \frac{c_1}{16}\frac{m}{r}$. On $E_{T_1}$ we have $d_{A_p}(\theta\delta) \le \frac{1}{2\sqrt{2}}$. Combining Parseval ($|B_p(1/\sqrt{2})|/p \le 2/n$) with the $k = 2$ Cauchy--Davenport bound $|B_p(1/(2\sqrt{2}))| \le \frac{1}{2}(|B_p(1/\sqrt{2})| + 1)$ gives $|E_{T_1}|/p \le |B_p(1/(2\sqrt{2}))|/p \le \frac{1}{n} + \frac{1}{2p} \le \frac{8}{7n} < 1$ for $p \ge 4n$. Applying \eqref{eq:fp-decay-full} of Proposition~\ref{prop:fp-decay} with $\alpha = \frac{8}{7n}$, $c = 0$, and $\kappa = \kappa_1$ gives
+\[
+  \frac{1}{p}\sum_{\theta \in \F_p} e^{-\kappa_1 H(\theta)}
+  \le \frac{32\sqrt{\pi}}{7\sqrt{\kappa_1 c_1}\, n\sqrt{m/r}} + e^{-\kappa_1 T_1} + \frac{1}{p}.
+\]
+Since $r \le L_0$, $\sqrt{m/r} \ge L_0^{-2}\sqrt{m r^3}$ and $\kappa_1 T_1 \ge \frac{\kappa_1 c_1}{16 L_0^2} n^{1/10} \ge 3\log n$.
+
+In both cases, letting $p \to \infty$ eliminates $O(1/p)$ and proves Lemma~\ref{lem:dense-block-hpz12}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hpz12} and Corollary~\ref{cor:dnptv2}]
+Fix an absolute integer $N_1 \ge N_{\mathrm{blk}}$ large enough that $\frac{4}{3} n^{3/10} < \frac{1}{8} n^{1/2}$ for all $n \ge N_1$. If $2 \le n < N_1$, then $M(B) < n^3$ gives $Q(L(\pi)) \le 1 \le N_1^{5/2}/(n\sqrt{M(B)})$. For $n \ge N_1$ and $1 \le k := n - \mu_1 \le \sqrt{n}$, the bound holds by \eqref{eq:hpz12-sparse}.
+
+Assume now $n \ge N_1$ and $k > \sqrt{n}$. Apply Lemma~\ref{lem:dyadic-blocks} to $B$ to obtain disjoint uniform blocks $B_d$ ($J_d \subset [n]$ of size $u_d = m_d r_d$, $r_d = 2^d$) with $\sum_{d \ge 1} m_d r_d^3 > \frac{3}{8} M(B)$. Set $S := \{d \ge 1 : m_d \ge 1,\, u_d \ge n^{1/10}\}$. For $d \notin S$ with $m_d \ge 1$, $r_d \le u_d < n^{1/10}$, so
+\[
+  \sum_{d \notin S} m_d r_d^3 = \sum_{d \notin S} u_d 4^d < n^{1/10}\cdot \frac{4}{3} n^{2/10} = \frac{4}{3} n^{3/10} < \frac{1}{8} n^{1/2} < \frac{1}{8} k \le \frac{1}{8} M(B)
+\]
+by our choice of $N_1$. Hence $S \ne \emptyset$ and $\sum_{d \in S} m_d r_d^3 > \frac{1}{4} M(B)$.
+
+Set $J_{\mathrm{rem}} := [n] \setminus \bigcup_{d \in S} J_d$, write $L(\pi) = \sum_{d \in S} Y_d + Y_{\mathrm{rem}}$ with $Y_d := \sum_{i \in J_d} b_i a_{\pi(i)}$, and condition on $\cI := (\pi(J_d))_{d \in S}$ and $\pi|_{J_{\mathrm{rem}}}$. Conditioned on $(\cI, \pi|_{J_{\mathrm{rem}}})$, $(Y_d)_{d \in S}$ are mutually independent, and pairing $\pi_d$ with $\pi_d \circ (i_1\; i_2)$ (where $b_{i_1} \ne b_{i_2}$) shows $Q(Y_d \mid \cI) \le 1/2$ deterministically. Applying Theorem~\ref{thm:renyi}, Lemma~\ref{lem:concave-f}, and Lemma~\ref{lem:dense-block-hpz12} gives
+\[
+  Q(L(\pi)) \le \E_{\cI}\!\left[B_0\, f\bigl((Q(Y_d \mid \cI))_{d \in S}\bigr)\right]
+  \le B_0\, f\bigl((\E_{I_d}[Q(Y_d \mid I_d)])_{d \in S}\bigr)
+  \le \frac{2 B_0 C_{\mathrm{blk}}}{n\sqrt{M(B)}},
+\]
+proving Theorem~\ref{thm:hpz12} with $C_1 := \max(N_1^{5/2}, 2 B_0 C_3, 2 B_0 C_{\mathrm{blk}})$. For Corollary~\ref{cor:dnptv2}, $n = 1$ gives $Q(L(\pi)) = 1$, and for $n \ge 2$ we have $M(B) = \frac{(n-1)n(2n-1)}{6} \ge \frac{n^3}{12}$, yielding $Q(L(\pi)) \le \max(1, 2\sqrt{3}\, C_1)\, n^{-5/2}$.
+\end{proof}
+
+\section{Two-Sided Multiset Anticoncentration}
+\label{sec:hpz13}
+
+To extend Section~\ref{sec:hpz12} to two-sided multisets $(A, B)$, we apply Lemma~\ref{lem:dyadic-blocks} to both sides, obtaining disjoint uniform blocks $A_c$ ($J_c \subset [n]$ of size $v_c = m_c r_c$, $r_c = 2^c$, distinct support $A'_c$) and $B_d$ ($J'_d \subset [n]$ of size $u_d = m'_d r'_d$, $r'_d = 2^d$, distinct support $B'_d$) with $E_A > \frac{3}{8} M(A)$, $E_B > \frac{3}{8} M(B)$, and $E_A E_B > \frac{9}{64} M(A) M(B)$. To ensure that every surviving block pair $(c, d)$ has expected intersection size $v_c u_d / n \gg (\log n)^3$---large enough to overcome the squared reciprocal of the minimal scale $(\log n)^{-1}$ and make the Fourier tail negligible---we discard all pairs with $v_c u_d < \Lambda_0 n (\log n)^3$; Lemma~\ref{lem:trim-k9} shows that more than half of $E_A E_B$ survives whenever $M(A) M(B) \ge C_* n^3 (\log n)^9$.
+
+Fix once and for all the absolute constants
+\[
+  c_1 := \frac{c_0}{\pi^2},
+  \qquad
+  \tilde{\kappa}_1 := \min\bigl(\kappa(1; 4, 2c_1),\, 1\bigr) \in (0, 1],
+  \qquad
+  \kappa_2 := \frac{1}{4}\tilde{\kappa}_1^2 c_1 > 0,
+\]
+and choose an absolute constant $\Lambda_0 \ge \max\bigl(3200,\, 1152/\kappa_2,\, 48 L_0^2 / \kappa_2\bigr)$ (where $L_0$ is from Proposition~\ref{prop:common-good-scale}), setting $C_* := 72 \Lambda_0^3$. For $n = 2$, $M(A)M(B) \le 1 < C_* \cdot 8(\log 2)^9$, so Theorem~\ref{thm:hpz13} is vacuous; assume henceforth that $n \ge 3$ (so $\log n > 1$).
+
+\subsection{Two-dimensional block trimming}
+
+\begin{lemma}[Two-dimensional block trimming]
+\label{lem:trim-k9}
+Set $\tau := \Lambda_0 n (\log n)^3$, $S := \{(c, d) \in \Z_{\ge 1}^2 : m_c \ge 1,\, m'_d \ge 1,\, v_c u_d \ge \tau\}$, and $\lambda := E_A E_B / \tau^3$. If $M(A) M(B) \ge 72 \tau^3$, then $\lambda > 10$, $S$ is nonempty, and
+\[
+  \sum_{(c, d) \in S} m_c r_c^3\, m'_d (r'_d)^3 > \frac{1}{2} E_A E_B > \frac{9}{128} M(A) M(B).
+\]
+\end{lemma}
+
+\begin{proof}
+Since $E_A E_B > \frac{9}{64} M(A) M(B) \ge \frac{9}{64}\cdot 72 \tau^3 > 10\tau^3$, we have $\lambda > 10$. Every trimmed active pair $(c, d) \notin S$ satisfies $2^{c+d} = r_c r'_d \le v_c u_d < \tau$. Put $s_{\max} := \lceil \log_2 \tau \rceil - 1$ (note $s_{\max} \ge 13$ for $n \ge 3$, covering all $s = c + d \ge 2$).
+
+Fix a diagonal $s \le s_{\max}$ and set $j := s_{\max} - s \ge 0$. Any trimmed pair $(c, d)$ on diagonal $s$ satisfies $m_c m'_d (r_c r'_d)^3 = (v_c u_d) 4^s < \tau \cdot 4^{s_{\max} - j} < \tau^3 4^{-j}$. Moreover, $2^c = r_c \le E_A^{1/3}$ and $2^d = r'_d \le E_B^{1/3}$ force $s - \frac{1}{3}\log_2 E_B \le c \le \frac{1}{3}\log_2 E_A$, so the number $N_s$ of integer solutions $c$ on diagonal $s$ satisfies
+\begin{align*}
+  N_s &\le \max\!\left(0,\; \frac{1}{3}\log_2(E_A E_B) - s + 1\right) \\
+  &= \max\!\left(0,\; j + \frac{1}{3}\log_2\lambda + \log_2\tau - s_{\max} + 1\right)
+  \le j + \frac{1}{3}\log_2\lambda + 2.
+\end{align*}
+Summing over $j \ge 0$ using $\sum_{j=0}^\infty 4^{-j} = \frac{4}{3}$ and $\sum_{j=0}^\infty j 4^{-j} = \frac{4}{9}$ yields
+\[
+  \sum_{(c, d) \notin S} m_c r_c^3\, m'_d (r'_d)^3
+  < \tau^3 \sum_{j=0}^\infty \left(j + \frac{1}{3}\log_2\lambda + 2\right) 4^{-j}
+  = \left(\frac{4}{9}\log_2\lambda + \frac{28}{9}\right)\tau^3
+  = g_{\mathrm{trim}}(\lambda)\, E_A E_B,
+\]
+where $g_{\mathrm{trim}}(\lambda) := (\frac{4}{9}\log_2\lambda + \frac{28}{9})/\lambda$ is strictly decreasing on $[1, \infty)$ with $g_{\mathrm{trim}}(10) < 1/2$. Thus more than $\frac{1}{2} E_A E_B > \frac{9}{128} M(A) M(B)$ survives in $S$.
+\end{proof}
+
+\subsection{The good event and a real-domain Sperner bound}
+
+For $\pi \sim \Unif(S_n)$ and $(c, d) \in S$, define $I_{c,d} := J_c \cap \pi^{-1}(J'_d)$, $I'_{c,d} := \pi(I_{c,d})$, $U_{c,d} := |I_{c,d}|$, $I_{\mathrm{rem}} := [n] \setminus \bigcup_{(c,d) \in S} I_{c,d}$, and $\underline{u}_{c,d} := \frac{v_c u_d}{2n} \ge \frac{\Lambda_0}{2}(\log n)^3$. Condition on $\cF := \bigl((I_{c,d}, I'_{c,d})_{(c,d) \in S},\, \pi|_{I_{\mathrm{rem}}}\bigr)$, so that
+\[
+  L(\pi) = C(\cF) + \sum_{(c, d) \in S} Y_{c,d},
+  \qquad
+  Y_{c,d} := \sum_{i \in I_{c,d}} a_i b_{\pi(i)},
+\]
+where $(Y_{c,d})_{(c,d) \in S}$ are conditionally independent given $\cF$, each distributed as a uniform permutation inner product of size $U_{c,d}$ between $A_{I_{c,d}}$ and $B_{I'_{c,d}}$. Let $\cG$ be the $\cF$-measurable event that for every $(c, d) \in S$, we have $U_{c,d} \ge \underline{u}_{c,d}$ and every value in $A_{I_{c,d}}$ and $B_{I'_{c,d}}$ has multiplicity at most $\frac{2}{3} U_{c,d}$.
+
+\begin{lemma}[Good event and real-domain Sperner bound]
+\label{lem:good-sperner}
+Assume $n \ge 3$ and $\Lambda_0 \ge 3200$.
+\begin{enumerate}
+  \item $\P(\cG^c) \le n^{-5/2} \le \frac{n^{1/2}}{\sqrt{M(A)M(B)}}$.
+  \item On $\cG$, for every $(c, d) \in S$, the \emph{real-domain} conditional atom probability satisfies $Q_{\R}(Y_{c,d} \mid \cF) < 1/2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) For each $(c, d) \in S$, $U_{c,d}$ is hypergeometric with mean $2\underline{u}_{c,d}$. By Hoeffding's comparison to binomial sampling \cite{Hoeffding63} and the multiplicative Chernoff bound, $\P(U_{c,d} < \underline{u}_{c,d}) \le e^{-\underline{u}_{c,d}/4}$. Conditioned on $U_{c,d} = u \ge \underline{u}_{c,d}$, each value in $A'_c$ has proportion $1/r_c \le 1/2$ in $J_c$, so its count in $I_{c,d}$ exceeds $\frac{2}{3}u$ with probability at most $e^{-u/18}$ by without-replacement Hoeffding \cite{Hoeffding63} (and likewise on $B'_d$). Summing over $r_c + r'_d \le 2n$ values and $|S| \le (\log_2 n)^2$ pairs gives $\P(\cG^c) \le (\log_2 n)^2(e^{-\underline{u}/4} + 2n\, e^{-\underline{u}/18}) \le n^{-5/2}$, since $\underline{u} \ge 1600(\log n)^3$ for $n \ge 3$.
+
+(2) Fix $(c, d) \in S$ and a realization of $\cF$ in $\cG$, with $u := U_{c,d} \ge 1600$. Fix an absolute integer $K_1 := 100$ (so $u \ge 16 K_1$). Sort $A_{I_{c,d}}$ in $\R$ as $x_{(1)} \le \dots \le x_{(u)}$ and set $k := \lfloor u/3 \rfloor \ge K_1$. Because every value in $A_{I_{c,d}}$ has multiplicity at most $\frac{2}{3}u$, we have $x_{(t)} < x_{(u-k+t)}$ strictly in $\R$ for all $1 \le t \le K_1$, giving $K_1$ disjoint pairs with strictly distinct entries.
+
+Sample the uniform bijection $\sigma : I_{c,d} \to I'_{c,d}$ in three stages:
+\begin{enumerate}
+  \item[(i)] sequentially reveal the $K_1$ unordered matched pairs $\{b_{\sigma(t)}, b_{\sigma(u-k+t)}\}$ for $t = 1,\dots,K_1$;
+  \item[(ii)] reveal $\sigma$ on the remaining $u - 2K_1$ indices of $I_{c,d}$;
+  \item[(iii)] draw $K_1$ independent fair signs $\varepsilon_t \in \{\pm 1\}$ choosing the orientation of each pair.
+\end{enumerate}
+In stage~(i), at step $t \in \{1,\dots,K_1\}$, before revealing the second partner of pair~$t$, exactly $u - (2t - 1) \ge u - 2K_1 + 1$ elements of $B_{I'_{c,d}}$ remain unmatched, of which at most $\frac{2}{3}u - 1$ share the value of the first partner. Hence the conditional probability that pair~$t$ is \emph{active} ($b_{\sigma(t)} \ne b_{\sigma(u-k+t)}$) is at least
+\[
+  1 - \frac{\frac{2}{3}u - 1}{u - 2K_1 + 1} > \frac{1}{5}
+\]
+for $u \ge 16 K_1$. Thus the number $K$ of active pairs stochastically dominates $\Bin(K_1, 1/5)$. On $\{K \ge 3\}$, conditioning on stages~(i)--(ii) and all $\varepsilon_t$ outside $3$ active pairs leaves a real Rademacher sum $\sum_{r=1}^3 \varepsilon_r \Delta_r$ whose magnitudes $|\Delta_r| = \frac{1}{2}|x_{(t_r)} - x_{(u-k+t_r)}|\,|v_{r,1} - v_{r,2}| > 0$ are determined by the unordered pairs $\{v_{r,1}, v_{r,2}\}$ from stage~(i). Absorbing signs via $\eta_r := \operatorname{sgn}(\Delta_r)\varepsilon_r$ gives $\sum_{r=1}^3 \eta_r |\Delta_r|$ with strictly positive weights $|\Delta_r| > 0$, so Sperner's theorem on $\{0,1\}^3$ gives conditional point probability at most $\binom{3}{1}/2^3 = 3/8$. Since $(4/5)^4 = 256/625 < 1/2$ implies $\P(\Bin(100, 1/5) \le 2) = (4/5)^{100}(1 + 25 + \frac{4950}{16}) < 336 \cdot 2^{-25} < 1/5$, we obtain $Q_{\R}(Y_{c,d} \mid \cF) \le \frac{3}{8} + \frac{5}{8}\P(\Bin(100, 1/5) \le 2) < 1/2$.
+\end{proof}
+
+\begin{remark}
+\label{rem:real-sperner}
+Applying Lemma~\ref{lem:good-sperner}(2) and Theorem~\ref{thm:renyi} in $\R$ \emph{before} transferring each block probability $Q_{\R}(Y_{c,d} \mid \cF)$ to $\F_p$ is essential: over $\F_p$, Sperner's bound can fail for small primes (for example, $p = 3$, $K = 6$, $\Delta_r = 1$ gives $22/64 > 20/64$). Ordering the steps this way avoids modular Sperner collisions and keeps the avoidance set $\Delta$ polynomial in $n$.
+\end{remark}
+
+\subsection{Averaging over random blocks and single block-pair Fourier decay}
+
+Let $\phi : \Z[A \cup B] \to \F_p$ be a splitting-prime ring homomorphism avoiding all nonzero differences in $A$ and $B$ (Lemma~\ref{lem:splitting-prime}). For each $(c, d) \in S$ and $|I| = |I'| = u \ge 1$, write
+\[
+  F_{I, I'}(\theta) := \frac{c_1}{u^3}\sum_{x, x' \in I}\sum_{y, y' \in I'} \sin^2\!\left(\frac{\pi\theta\bigl(\phi(a_x) - \phi(a_{x'})\bigr)\bigl(\phi(b_y) - \phi(b_{y'})\bigr)}{p}\right),
+\]
+and set $W_{c,d}^{(p)}(\cF) := \frac{1}{p}\sum_{\theta \in \F_p} e^{-F_{I_{c,d}, I'_{c,d}}(\theta)}$ on $\{U_{c,d} \ge \underline{u}_{c,d}\}$, which upper-bounds $Q_{\F_p}(\phi(Y_{c,d}) \mid \cF)$ by Fourier inversion on $\F_p$, Proposition~\ref{prop:weak-roos}, and $\distZ{x}^2 \ge \pi^{-2}\sin^2(\pi x)$. To apply the concave aggregator $f$ of Lemma~\ref{lem:concave-f} on all of $(0,\infty)^S$ while restricting the Fourier bound to $\{U_{c,d} \ge \underline{u}_{c,d}\}$, define
+\[
+  \widetilde{Z}_{c,d}^{(p)}(\cF) :=
+  \begin{cases}
+    W_{c,d}^{(p)}(\cF), & \text{if } U_{c,d} \ge \underline{u}_{c,d},\\
+    1/p, & \text{if } U_{c,d} < \underline{u}_{c,d},
+  \end{cases}
+  \qquad \text{so that } \widetilde{Z}_{c,d}^{(p)}(\cF) \in \left[\frac{1}{p},\, 1\right].
+\]
+On $\cG$, $Q_{\R}(Y_{c,d} \mid \cF) \le \widetilde{Z}_{c,d}^{(p)}(\cF)$ and $Q_{\R}(Y_{c,d} \mid \cF) < 1/2$, so applying Theorem~\ref{thm:renyi} over $\R$ on $\cG$ and Lemma~\ref{lem:concave-f} gives
+\begin{equation}
+\label{eq:hpz13-jensen}
+  Q_{\R}(L(\pi))
+  \le \P(\cG^c) + \E_{\cF}\!\left[B_0\, f\bigl(\widetilde{Z}^{(p)}(\cF)\bigr)\right]
+  \le \P(\cG^c) + B_0\, f\bigl((\E[\widetilde{Z}_{c,d}^{(p)}])_{(c,d) \in S}\bigr).
+\end{equation}
+
+\begin{lemma}[Averaging over random blocks]
+\label{lem:double-pullback}
+For every $(c, d) \in S$, every fixed $u \ge \underline{u}_{c,d} \ge 2$, and every $\theta \in \F_p$, conditionally on $U_{c,d} = u$,
+\[
+  \E_{I, I'}\!\left[e^{-F_{I, I'}(\theta)} \,\middle|\, U_{c,d} = u\right] \le e^{-\kappa_2 H_{c,d}(\theta)},
+\]
+where (identifying $A'_c, B'_d$ with their injective images in $\F_p$)
+\[
+  H_{c,d}(\theta) := \frac{u}{(r_c r'_d)^2}\sum_{a, a' \in A'_c}\sum_{b, b' \in B'_d} \sin^2\!\left(\frac{\pi\theta(a - a')(b - b')}{p}\right).
+\]
+\end{lemma}
+
+\begin{proof}
+Because the distribution of $\pi \sim \Unif(S_n)$ is invariant under left multiplication by $S(J'_d)$ and right multiplication by $S(J_c)$, conditioned on $U_{c,d} = u$ the sets $I = I_{c,d}$ and $I' = I'_{c,d}$ are independent uniform $u$-subsets of $J_c$ and $J'_d$. Holding $I'$ fixed, $I \mapsto F_{I, I'}(\theta)$ satisfies Theorem~\ref{thm:perm-mgf} on $S_{v_c}$ with $(a, A, c) = (2, 4, 2c_1)$, giving $\E_I[e^{-F_{I, I'}(\theta)}] \le \exp(-\tilde{\kappa}_1\,\E_I[F_{I, I'}(\theta)])$ (trivially so if $u = v_c$). Next, $\tilde{\kappa}_1 \E_I[F_{I, I'}(\theta)]$ as a function of $I' \sim \Unif\binom{J'_d}{u}$ satisfies Theorem~\ref{thm:perm-mgf} on $S_{u_d}$ with $(a, A, c) = (2, 4, 2\tilde{\kappa}_1 c_1)$ (using averaged weights $\tilde{w}_y := \tilde{\kappa}_1 \E_I[w_y]$ and $(\E X)_+ \le \E(X_+)$). By monotonicity of $\kappa(1; 4, c)$ in $c$ and $\tilde{\kappa}_1 \le 1$, we have $\kappa(1; 4, 2\tilde{\kappa}_1 c_1) \ge \tilde{\kappa}_1$, yielding $\E_{I, I'}[e^{-F_{I, I'}(\theta)}] \le \exp(-\tilde{\kappa}_1^2\,\E_{I, I'}[F_{I, I'}(\theta)])$ (trivially so if $u = u_d$).
+
+By pair counting over $I \subset J_c$ ($|J_c| = m_c r_c$) and $I' \subset J'_d$ ($|J'_d| = m'_d r'_d$), every ordered distinct pair enters with probability $\ge u^2 / (2 v_c^2)$ (resp.\ $\ge u^2 / (2 u_d^2)$) for $u \ge 2$. Since $v_c^2 u_d^2 = m_c^2 (m'_d)^2 (r_c r'_d)^2$ cancels the multiplicity factors, $\E_{I, I'}[F_{I, I'}(\theta)] \ge \frac{c_1}{4} H_{c,d}(\theta)$, completing the proof.
+\end{proof}
+
+\begin{lemma}[Fourier decay for a single block pair]
+\label{lem:three-cases}
+There exists an absolute constant $C_{\mathrm{II}} > 0$ such that for every $(c, d) \in S$, there exists $P_0^*(r_c, r'_d) \ge \max(4r_c, 4r'_d)$ for which every integer $u$ with $\underline{u}_{c,d} \le u \le n$ and every odd prime $p \ge P_0^*(r_c, r'_d)$ (with $A'_c, B'_d$ injected into $\F_p$) satisfy
+\[
+  \frac{1}{p}\sum_{\theta \in \F_p} e^{-\kappa_2 H_{c,d}(\theta)}
+  \le \frac{C_{\mathrm{II}}}{r_c r'_d \sqrt{u}} + \frac{3}{p}.
+\]
+\end{lemma}
+
+\begin{proof}
+By symmetry, assume $2 \le r'_d \le r_c \le n$. Write $H := H_{c,d}$, $E_t := \{\theta \in \F_p : H(\theta) \le t\}$, and $B_p(r) := \{y \in \F_p : d_{A'_c}(y) \le r\}$; $\sqrt{H}$ is subadditive on $\F_p$ and $H(\theta) = \frac{u}{2(r'_d)^2}\sum_{b, b' \in B'_d} d_{A'_c}(\theta(b - b'))^2$.
+
+\smallskip
+\noindent\emph{Case 1: $r_c > N_0$ and $\ell := r'_d - 1 \ge L_0$.}
+Write $H(\theta) = \frac{1}{r'_d}\sum_{b_0 \in B'_d} H_{b_0}(\theta)$, where $H_{b_0}(\theta) := \frac{u}{2 r'_d}\sum_{v \in V_{b_0}} d_{A'_c}(\theta v)^2$ and $V_{b_0} := \{b - b_0 : b \in B'_d \setminus \{b_0\}\} \subset \F_p^*$ has size $\ell$. Proposition~\ref{prop:common-good-scale} gives a single scale $r_{j_0}$ (independent of $b_0$) satisfying \eqref{eq:common-good-scale} for every $V_{b_0}$. Set $T_0 := \frac{u r_{j_0}^2}{24}$. Separating $\theta = 0$, every nonzero $\theta \in E_{T_0} \setminus \{0\}$ satisfies $H_{b_0}(\theta) \le 2T_0$ for at least $r'_d/2$ choices of $b_0$, and for each such $b_0$ (using $r'_d \le 2\ell$) we have $\theta \in E^*(V_{b_0}, 2/3, B_p(r_{j_0}))$. Double-counting over $b_0$ and adding back $\theta = 0$ yields
+\[
+  \frac{|E_{T_0}|}{p}
+  \le \frac{2}{r'_d}\sum_{b_0 \in B'_d} \frac{\Omega_0\, r_{j_0}}{r_c \ell} + \frac{1}{p}
+  \le \frac{4\Omega_0\, r_{j_0}}{r_c r'_d} + \frac{1}{p}
+  < 1
+\]
+for $p \ge P_0^*(r_c, r'_d)$ (since $4 r_{j_0} \le \sqrt{2}$ and $r_c r'_d > N_0 L_0 > 3\Omega_0$). Applying \eqref{eq:fp-decay-full} of Proposition~\ref{prop:fp-decay} with $\alpha = \frac{4\Omega_0 r_{j_0}}{r_c r'_d}$, $c = 1$, and $\kappa = \kappa_2$ cancels $r_{j_0}$ and gives
+\[
+  \frac{1}{p}\sum_{\theta \in \F_p} e^{-\kappa_2 H(\theta)}
+  \le \frac{8\sqrt{6\pi}\,\Omega_0}{\sqrt{\kappa_2}\, r_c r'_d \sqrt{u}} + e^{-\kappa_2 T_0} + \frac{3}{p}.
+\]
+Since $r_{j_0} \ge r_0 > \frac{1}{2\sqrt{2}\,\log n}$ and $u \ge \underline{u}_{c,d} \ge \frac{576}{\kappa_2}(\log n)^3$, we have $\kappa_2 T_0 = \frac{\kappa_2 u r_{j_0}^2}{24} > \frac{576}{24\cdot 8}\log n = 3\log n$, so $e^{-\kappa_2 T_0} \le n^{-3} \le (r_c r'_d \sqrt{u})^{-1}$.
+
+\smallskip
+\noindent\emph{Case 2: $r_c > N_0$ and $2 \le r'_d \le L_0$.}
+Pick distinct $b_1, b_2 \in B'_d$ ($\delta := b_1 - b_2 \in \F_p^*$). Keeping only $(b_1, b_2)$ and $(b_2, b_1)$ gives $H(\theta) \ge \frac{u}{(r'_d)^2} d_{A'_c}(\theta\delta)^2$. Set $T_0 := \frac{u}{8(r'_d)^2}$. On $E_{T_0}$, $d_{A'_c}(\theta\delta) \le \frac{1}{2\sqrt{2}}$; combining Parseval ($|B_p(1/\sqrt{2})|/p \le 2/r_c$) with the $k = 2$ Cauchy--Davenport bound gives $|E_{T_0}|/p \le \frac{1}{r_c} + \frac{1}{2p} \le \frac{8}{7 r_c} < 1$ for $p \ge P_0^*(r_c, r'_d) \ge 4 r_c$. Applying \eqref{eq:fp-decay-full} of Proposition~\ref{prop:fp-decay} with $\alpha = \frac{8}{7r_c}$, $c = 0$, and $\kappa = \kappa_2$ yields
+\[
+  \frac{1}{p}\sum_{\theta \in \F_p} e^{-\kappa_2 H(\theta)}
+  \le \frac{16\sqrt{2\pi}\, r'_d}{7\sqrt{\kappa_2}\, r_c \sqrt{u}} + e^{-\kappa_2 T_0} + \frac{1}{p},
+\]
+and since $r'_d \le L_0$ and $u \ge \frac{24 L_0^2}{\kappa_2}(\log n)^3$, we have $r'_d \le L_0^2/r'_d$ and $e^{-\kappa_2 T_0} \le e^{-3(\log n)^3} \le n^{-3}$.
+
+\smallskip
+\noindent\emph{Case 3: $2 \le r'_d \le r_c \le N_0$.}
+Pick distinct $a_1, a_2 \in A'_c$ and distinct $b_1, b_2 \in B'_d$, and set $\Delta_0 := (a_1 - a_2)(b_1 - b_2) \in \F_p^*$. Keeping the $4$ ordered pairs gives $H(\theta) \ge \frac{4u}{(r_c r'_d)^2}\sin^2(\pi\theta\Delta_0/p)$. Since $\theta \mapsto \theta\Delta_0$ permutes $\F_p$ and $|\sin(\pi x)| \ge 2\distZ{x}$,
+\[
+  \frac{1}{p}\sum_{\theta \in \F_p} e^{-\kappa_2 H(\theta)}
+  \le \frac{1}{p} + \frac{2}{p}\sum_{k=1}^{(p-1)/2} \exp\!\left(-\frac{16\kappa_2 u}{(r_c r'_d)^2}\frac{k^2}{p^2}\right)
+  \le \frac{1}{p} + \frac{\sqrt{\pi}\, r_c r'_d}{4\sqrt{\kappa_2 u}},
+\]
+and $r_c r'_d \le N_0^4 / (r_c r'_d)$ completes Case~3 and the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hpz13}]
+Fix $(A, B)$ with $n \ge 3$ and $M(A) M(B) \ge C_* n^3 (\log n)^9$. Let $P_0^* := \max_{(c,d) \in S} P_0^*(r_c, r'_d)$. Lemma~\ref{lem:splitting-prime} yields odd primes $p_k > P_0^*$ with $p_k \to \infty$ and ring homomorphisms $\phi_k : \Z[A \cup B] \to \F_{p_k}$ avoiding all nonzero differences in $A$ and $B$. For each $(c, d) \in S$, conditioning on $U_{c,d} = u \ge \underline{u}_{c,d}$ and applying Lemmas~\ref{lem:double-pullback} and~\ref{lem:three-cases} gives
+\[
+  \E\bigl[\widetilde{Z}_{c,d}^{(p_k)}\bigr]
+  \le \frac{C_{\mathrm{II}}}{r_c r'_d \sqrt{\underline{u}_{c,d}}} + \frac{4}{p_k}
+  = \frac{\sqrt{2}\, C_{\mathrm{II}}\, n^{1/2}}{\sqrt{m_c r_c^3\, m'_d (r'_d)^3}} + \frac{4}{p_k},
+\]
+using $r_c r'_d \sqrt{\underline{u}_{c,d}} = \sqrt{m_c r_c^3 m'_d (r'_d)^3 / (2n)}$. Substituting into \eqref{eq:hpz13-jensen}, letting $k \to \infty$ to remove $4/p_k$, and applying Lemmas~\ref{lem:trim-k9} and~\ref{lem:good-sperner}(1) yields
+\[
+  Q_{\R}(L(\pi))
+  \le \frac{n^{1/2}}{\sqrt{M(A) M(B)}} + \frac{\sqrt{2}\, B_0 C_{\mathrm{II}}\, n^{1/2}}{\sqrt{\frac{9}{128} M(A) M(B)}}
+  = \left(\frac{16}{3} B_0 C_{\mathrm{II}} + 1\right)\frac{n^{1/2}}{\sqrt{M(A) M(B)}}.
+\]
+Setting $C_2 := \frac{16}{3} B_0 C_{\mathrm{II}} + 1$ proves the first assertion. For any $\varepsilon > 0$, choosing $N(\varepsilon) \ge 3$ so that $n^\varepsilon \ge C_* (\log n)^9$ for all $n \ge N(\varepsilon)$ gives the power-threshold consequence with the same constant $C_2$.
+\end{proof}
+
+\section{Open Problems}
+\label{sec:open}
+
+\begin{enumerate}
+  \item \emph{Optimal polylogarithmic threshold in Theorem~\ref{thm:hpz13}.} Lemma~\ref{lem:trim-k9} requires $M(A)M(B) \ge C_* n^3 (\log n)^9$. On the other hand, extending the necessity construction of \cite{HPZ26} to
+  \[
+    A = \bigl\{0^{\lfloor n/2 \rfloor}, 1, \dots, \lceil n/2 \rceil\bigr\},
+    \qquad
+    B = \bigl\{0^{n-r}, 1, \dots, r\bigr\},
+    \qquad
+    r = \lfloor \log_2 n \rfloor,
+  \]
+  gives $M(A)M(B) \asymp n^3(\log n)^3$, while all $r$ nonzero entries of $B$ land on zeros of $A$ with probability
+  \[
+    \frac{\binom{\lfloor n/2\rfloor}{r}}{\binom{n}{r}} = (1 - o(1)) 2^{-r} \asymp n^{-1} \gg n^{-1}(\log n)^{-3/2} \asymp \frac{n^{1/2}}{\sqrt{M(A)M(B)}}.
+  \]
+  Thus no bound $C n^{1/2}/\sqrt{M(A)M(B)}$ can hold unconditionally at $M(A)M(B) \asymp n^3(\log n)^3$. In our proof, the exponent $9$ arises as $3 \times 3$ from cubing $\tau = \Lambda_0 n (\log n)^3$ in diagonal trimming, where the $(\log n)^3$ in $\underline{u}_{c,d}$ is driven by the worst-case minimal scale $r_0 \asymp (\log n)^{-1}$ in Case~1 of Lemma~\ref{lem:three-cases} (needing $u r_0^2 \gg \log n$). Determining the sharp threshold exponent $\alpha \in (3, 9]$ remains open.
+  \item \emph{Explicit constants without Rudnev's theorem.} Because Section~\ref{sec:incidence} invokes Rudnev's point--plane incidence theorem in $\F_p^3$ (and chooses $L_0 > \Omega_0$ large enough for $\ell - 2 \ge 72 (\log \ell)^3$), the constants $C_1, C_2, C_3, C_*$ are non-explicit and very large. Obtaining moderate explicit constants---especially in Theorem~\ref{thm:conj-A1} and Corollary~\ref{cor:dnptv2}---without finite-field incidence geometry is open.
+\end{enumerate}
+
+\appendix
+
+\section{Formal Verification in Lean~4}
+\label{app:lean}
+
+\begingroup\sloppy
+The main results of this paper have been formally verified in Lean~4 (\texttt{v4.37.0}) against \texttt{Mathlib}, using the formalization of Rudnev's point--plane incidence theorem \cite{Rudnev18} from \texttt{PaperLib} (\url{https://github.com/google-deepmind/formal-papers}, commit \texttt{8391c739}). All public declarations are exported in module \leanid{PermAnticoncentration.PublicAPI} (namespace \leanid{PermAnticoncentration}) of the companion repository \url{https://github.com/Bortor/perm-anticoncentration}. Running \texttt{lake build PermAnticoncentration.\allowbreak{}PublicAPI} and \texttt{lake build PermAnticoncentration.\allowbreak{}VerifyAxioms} checks \texttt{\#print axioms} on every declaration in Table~\ref{tab:lean-map} and confirms that each depends only on Lean's three standard logical axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with no \texttt{sorry} or additional axioms; all auxiliary scope specializations in Table~\ref{tab:lean-map} compose inside Lean to yield the exact main theorems in rows~1--5. A full breakdown of AI assistance and verification boundaries appears in \texttt{AI\_DISCLOSURE.md} in the repository.
+\endgroup
+
+\begin{table}[!htbp]
+\centering
+\caption{Exported Lean~4 declarations in \texttt{PermAnticoncentration.PublicAPI} corresponding to the results in this paper, together with scope notes where a declaration specializes a parameter.}
+\label{tab:lean-map}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash}p{5.5cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+Result in paper & Exported declaration & Scope note \\
+\midrule
+Theorem~\ref{thm:hpz12} & \leanid{log\_free\_one\_sided\_multiset} & Exact statement \\
+Corollary~\ref{cor:dnptv2} & \leanid{sharp\_distinct\_anticoncentration} & Exact statement \\
+Theorem~\ref{thm:hpz13} (polylog) & \leanid{log\_free\_two\_sided\_multiset} & Exact statement \\
+Theorem~\ref{thm:hpz13} ($n^{3+\varepsilon}$) & \leanid{log\_free\_two\_sided\_power\_threshold} & Exact uniform-$C_2$ statement \\
+Theorem~\ref{thm:conj-A1} & \leanid{log\_free\_iid\_distinct\_weights} & Exact statement \\
+Theorem~\ref{thm:perm-mgf} & \leanid{perm\_self\_bounded\_mgf} & Exact statement \\
+Proposition~\ref{prop:weak-roos} & \leanid{weak\_roos\_bound} & Exact statement ($c_0 \in (0, 1/2]$) \\
+Lemma~\ref{lem:splitting-prime} & \leanid{splitting\_prime\_homomorphism} & Non-strict $p \ge P_0$ \\
+Lemma~\ref{lem:adj-rudnev} & \leanid{rudnev\_level\_set\_incidence} & Conservative constant slack \\
+Lemma~\ref{lem:fp-measure-hit}(1) & \leanid{level\_set\_measure\_bound} & Exact statement \\
+Proposition~\ref{prop:common-good-scale} & \leanid{common\_good\_scale} & Assumes $p \ge p_{\min}(n,\ell)$; interval range for $r_*$ \\
+Proposition~\ref{prop:nk-kesten}(2) & \leanid{weighted\_kesten\_bound} & Part~(2) (general distributions) \\
+Theorem~\ref{thm:renyi} & \leanid{discrete\_renyi\_superadditivity} & Exact statement \\
+Lemma~\ref{lem:dyadic-blocks}(3) & \leanid{dyadic\_block\_decomposition} & Scalar weight bound~(3) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+
+\end{document}

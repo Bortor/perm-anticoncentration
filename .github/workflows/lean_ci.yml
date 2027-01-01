@@ -1,0 +1,37 @@
+name: Lean 4 Build & Axiom Audit
+
+on:
+  push:
+    branches: [main, "release/**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan and Lean toolchain
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
+
+      - name: Build PublicAPI and run VerifyAxioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build PermAnticoncentration.PublicAPI PermAnticoncentration.VerifyAxioms 2>&1 | tee axiom_audit.log
+          if grep "depends on axioms:" axiom_audit.log | grep -qv "\[propext, Classical\.choice, Quot\.sound\]"; then
+            echo "Unexpected axiom detected!"
+            exit 1
+          fi
+          COUNT=$(grep -c "depends on axioms: \[propext, Classical\.choice, Quot\.sound\]" axiom_audit.log)
+          echo "Verified $COUNT declarations with standard 3 axioms only."
+          test "$COUNT" -ge 23

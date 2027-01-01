@@ -1,0 +1,560 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,tabularx}
+\usepackage[colorlinks=true,citecolor=blue,linkcolor=blue,urlcolor=blue]{hyperref}
+\usepackage[margin=1.08in]{geometry}
+\usepackage{microtype}
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\Ent}{\operatorname{Ent}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\distZ}[1]{\|#1\|_{\R/\Z}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\leanid}[1]{{\small\ttfamily\renewcommand{\_}{\textunderscore\allowbreak}#1}}
+
+\title[Sharp Anticoncentration for Permutation Sums]{Sharp Anticoncentration and Arithmetic Structure for Permutation Sums}
+\author{Bortor Huang}
+\email{bortor@163.com}
+\thanks{ORCID: \url{https://orcid.org/0009-0001-9124-6721}. The proof exploration, Lean~4 formalization, and manuscript drafting were carried out with extensive AI assistance under human direction; the author has not verified the informal proofs line by line, and mathematical correctness is certified by the accompanying Lean~4 formalization (three standard logical axioms, no \texttt{sorry}).}
+\date{\today}
+
+\begin{document}
+
+\begin{abstract}
+For sequences $w = (w_1,\dots,w_n)$ and $v = (v_1,\dots,v_n)$ of $n$ distinct real numbers and a uniformly random permutation $\pi \in S_n$, let $L(\pi) := \sum_{i=1}^n w_i v_{\pi(i)}$ and $Q(L(\pi)) := \sup_{x \in \R} \P(L(\pi) = x)$. We determine the exact asymptotic maximum point probability,
+\[
+  \lim_{n \to \infty} \frac{n^{5/2} q_n}{n!} = \frac{12}{\sqrt{2\pi}},
+  \qquad
+  q_n := \sup_{w,v} \max_{x \in \R} \#\Bigl\{\pi \in S_n : \sum_{i=1}^n w_i v_{\pi(i)} = x\Bigr\},
+\]
+resolving Conjecture~3.1 of Hunter, Pohoata, and Zhu. We also prove an arithmetic structure theorem at the $n^{-5/2}$ threshold: for every $\delta_0 \in (0, 1/100)$ and all sufficiently large $n$, if $Q(L(\pi)) \ge n^{-5/2}$, then there exist subsets $J, K \subset [n]$ of size at least $(1-\delta_0)n$ whose elements map injectively into $\{0, 1, \dots, \lfloor C(\delta_0) n \rfloor\}$ under separately chosen non-degenerate affine maps.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+For a real-valued random variable $X$, let $Q(X) := \sup_{x \in \R} \P(X = x)$ denote its maximum point probability. In the classical Littlewood--Offord problem \cite{LittlewoodOfford43}, Erd\H{o}s \cite{Erdos45} showed that $Q(\sum_{i=1}^n a_i \xi_i) \le \binom{n}{\lfloor n/2 \rfloor} 2^{-n} = O(n^{-1/2})$ for nonzero reals $a_i$ and independent uniform $\xi_i \in \{0,1\}$. When $a_1,\dots,a_n$ are distinct, Erd\H{o}s and Moser \cite{ErdosMoser47} (see also \cite{Erdos65}) proved $O(n^{-3/2} \log^{3/2} n)$, S\'ark\"ozy and Szemer\'edi \cite{SarkozySzemeredi65} removed the logarithmic factor to obtain $O(n^{-3/2})$, and Stanley \cite{Stanley80} determined the exact extremal configuration via the hard Lefschetz theorem; Hal\'asz \cite{Halasz77} placed these estimates in a Fourier-analytic framework governed by additive relations.
+
+In the permutation model, introduced by S\"oze \cite{Soze17} in the study of random polynomials, one fixes two real sequences $w = (w_1,\dots,w_n)$ and $v = (v_1,\dots,v_n)$ and studies the random inner product
+\[
+  L(\pi) := \sum_{i=1}^n w_i v_{\pi(i)}, \qquad \pi \sim \Unif(S_n).
+\]
+Geometrically, $Q(L(\pi))$ measures the maximum fraction of an $S_n$-orbit that can lie on an affine hyperplane. Extending S\"oze's $O(n^{-1})$ bound for $w_i = i$, Berger, Berkowitz, Devlin, and Vu \cite{BBDV26} proved $Q(L(\pi)) = O(n^{-1})$ whenever $w$ consists of $n$ distinct real numbers and $v$ is not constant. Answering a sharp question of Heged\"us and K\'arolyi \cite{HegedusKarolyi24} (see also \cite{KongZeng25} over $\C$), Pawlowski \cite{Pawlowski24} determined the exact bound $Q(L(\pi)) \le (2\lceil n/2 \rceil - 1)^{-1}$ for $n \ge 3$ (i.e., at most $(n-1)!$ permutations for odd $n$ and $n(n-2)!$ for even $n$), which is sharp when $n - 2$ entries of $v$ coincide.
+
+When both $w$ and $v$ consist of $n$ distinct real numbers, two recent papers achieved nearly sharp bounds. Do, Nguyen, Phan, Tran, and Vu \cite{DNPTV25} developed a permutation inverse Littlewood--Offord theorem (\cite[Theorem~2.1]{DNPTV25}: if $Q(L(\pi)) \ge n^{-C}$, then $(1-\varepsilon)n^4$ difference products $(w_i-w_j)(v_k-v_l)$ lie in a proper symmetric generalized arithmetic progression of rank $r = O_{C,\varepsilon}(1)$ and size $O_{C,\varepsilon}(Q(L(\pi))^{-1} n^{-r/2})$) and deduced $Q(L(\pi)) = O(n^{-5/2} \log n)$, asking whether near-extremal pairs must exhibit separate one-dimensional arithmetic structure on $w$ and $v$. Independently, Hunter, Pohoata, and Zhu \cite{HPZ26} obtained the multiset bound $Q(L(\pi)) \le n^{-(1-o(1))} M(B)^{-1/2}$ (specializing to $Q(L(\pi)) \le n^{-5/2 + o(1)}$ for distinct sequences) and posed the following sharp asymptotic conjecture (\cite[Conjecture~3.1]{HPZ26}):
+\[
+  \lim_{n \to \infty} \frac{n^{5/2} q_n}{n!} = \frac{12}{\sqrt{2\pi}},
+  \qquad
+  q_n := \sup_{w,v} \max_{x \in \R} \#\Bigl\{\pi \in S_n : \sum_{i=1}^n w_i v_{\pi(i)} = x\Bigr\},
+\]
+matching the Gaussian local central limit heuristic at $w_i = v_i = i - 1$, where $\Var(\sum_{i=1}^n (i-1)(\pi(i)-1)) = (1+o(1))\frac{n^5}{144}$.
+
+\subsection{Main results}
+
+Our first theorem resolves Conjecture~3.1 of \cite{HPZ26}.
+
+\begin{theorem}[Sharp asymptotic constant]
+\label{thm:sharp-const}
+For each integer $n \ge 1$, let
+\[
+  q_n := \sup_{w,v} \max_{x \in \R} \#\Bigl\{\pi \in S_n : \sum_{i=1}^n w_i v_{\pi(i)} = x\Bigr\},
+\]
+where the supremum runs over all pairs of sequences of $n$ distinct real numbers $w = (w_1,\dots,w_n)$ and $v = (v_1,\dots,v_n)$. Then
+\[
+  \lim_{n \to \infty} \frac{n^{5/2} q_n}{n!} = \frac{12}{\sqrt{2\pi}}.
+\]
+\end{theorem}
+
+The proof proceeds through a structural theorem answering the near-extremal question of \cite{DNPTV25}.
+
+\begin{theorem}[Arithmetic structure at threshold $n^{-5/2}$]
+\label{thm:near-extremal}
+For every $\delta_0 \in (0, 1/100)$ there exist $C(\delta_0) \ge 1$ and $N(\delta_0) \in \N$ such that whenever $n \ge N(\delta_0)$ and $w, v \in \R^n$ are sequences of $n$ distinct real numbers satisfying $Q(\sum_{i=1}^n w_i v_{\pi(i)}) \ge n^{-5/2}$, there exist subsets $J, K \subset [n]$ of size at least $(1-\delta_0)n$, positive scalings $\alpha_W, \alpha_V > 0$, and shifts $\beta_W, \beta_V \in \R$ such that each of the two families $\{\alpha_W(w_j - \beta_W) : j \in J\}$ and $\{\alpha_V(v_l - \beta_V) : l \in K\}$ consists of pairwise distinct integers in $\{0, 1, \dots, \lfloor C(\delta_0) n \rfloor\}$.
+\end{theorem}
+
+\subsection{Overview of the proof}
+
+The argument proceeds in four stages. First, to avoid the permanent estimates of Roos \cite{Roos25}, Section~\ref{sec:mgf} derives a self-bounded lower-tail MGF inequality on $S_N$ via the entropy method \cite{BoucheronLugosiMassart13} and deduces a weak Roos characteristic-function inequality (Proposition~\ref{prop:weak-roos}). Combining this with Freiman $K$-isomorphisms \cite{TaoVu06} and Nguyen--Vu's long-range inverse theorem \cite{NguyenVu11} yields the permutation inverse theorem (Proposition~\ref{thm:dnptv-inverse}), placing $(1-\varepsilon)n^4$ difference products $(w_i-w_j)(v_k-v_l)$ inside a proper symmetric generalized arithmetic progression (GAP) $Q$ of rank $r = O_\varepsilon(1)$ and size $O_\varepsilon(n^{(5-r)/2})$.
+
+Second, Section~\ref{sec:rank-split} shows that only rank $r = 1$ can survive. For $r \ge 1$, the doubling bound $|Q+Q| \le 2^r|Q|$ encodes $ab \in Q$ as incidences between points and lines in $\R^2$, and the Szemer\'edi--Trotter theorem forces $|Q| \gg_r n^2$; for every $r \ge 2$ this contradicts $|Q| = O(n^{(5-r)/2}) = O(n^{3/2})$ with an $n^{1/2}$ margin. In rank $r = 1$, comparing the smallest and largest gaps of one sequence compresses the diameter of the other from $O(n^2)$ down to $O(n)$, proving Theorem~\ref{thm:near-extremal}. Exploiting invariance under independent affine rescalings on any matched core, Lemma~\ref{lem:C2} then strips all prime congruences on which either rescaled sequence concentrates.
+
+Third, Section~\ref{sec:clt} conditions on the random matched core via hypergeometric concentration (Lemma~\ref{lem:C3}) and proves a uniform one-dimensional integer permutation local central limit theorem (Proposition~\ref{prop:C4}) by splitting the Fourier integral into central, intermediate, and minor arcs using Chen--Fang's combinatorial Berry--Esseen bound \cite{ChenFang15} and Proposition~\ref{prop:weak-roos}. Section~\ref{sec:assembly} combines these ingredients with the matching lower bound at $w_i = v_i = i - 1$ to prove Theorem~\ref{thm:sharp-const}, and Section~\ref{sec:open} records open problems. Appendix~\ref{app:lean} summarizes the Lean~4 formalization.
+
+\section{Permutation Self-Bounded MGF and Weak Roos Inequality}
+\label{sec:mgf}
+
+Throughout, $\log$ denotes the natural logarithm, $[n] := \{1,\dots,n\}$, and $S_n$ is the symmetric group on $[n]$. For $x \in \R$, write $\distZ{x} := \inf_{k \in \Z} |x - k| \in [0, 1/2]$; it is even, $1$-periodic, and subadditive.
+
+\begin{theorem}[Self-bounded lower-tail MGF on $S_N$]
+\label{thm:perm-mgf}
+Let $N \ge 2$ and let $f : S_N \to [0,\infty)$ be a nonnegative function. Suppose there exist constants $a, c > 0$ such that for every $\sigma \in S_N$:
+\begin{enumerate}
+  \item $f(\sigma) - f(\sigma \circ (i\;j)) \le c$ for every transposition $(i\;j)$ ($1 \le i < j \le N$);
+  \item there exist nonnegative weights $w_1(\sigma),\dots,w_N(\sigma) \ge 0$ with $\sum_{t=1}^N w_t(\sigma) \le a f(\sigma)$ such that $(f(\sigma) - f(\sigma \circ (i\;j)))_+ \le w_i(\sigma) + w_j(\sigma)$ for all $1 \le i < j \le N$.
+\end{enumerate}
+Set $A := 2a$. Then for $\pi \sim \Unif(S_N)$ and every $\lambda > 0$,
+\[
+  \E\bigl[e^{-\lambda f(\pi)}\bigr] \le \exp\!\bigl(-\kappa(\lambda; A, c)\,\E[f(\pi)]\bigr),
+  \qquad
+  \kappa(\lambda; A, c) := \lambda \exp\!\bigl(-A(e^{\lambda c} - 1)\bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+Fix a revealing order $\tau \in S_N$, let $\cF_k^\tau := \sigma(\pi(\tau(1)),\dots,\pi(\tau(k)))$, and set $Y_k^\tau := \E[e^{-\lambda f(\pi)} \mid \cF_k^\tau]$. Since $Y_{N-1}^\tau = e^{-\lambda f(\pi)}$ and $\E[Y_k^\tau \log Y_{k-1}^\tau] = \E[Y_{k-1}^\tau \log Y_{k-1}^\tau]$, the entropy chain rule telescopes to
+\[
+  \Ent(e^{-\lambda f}) := \E[e^{-\lambda f}\log e^{-\lambda f}] - \E[e^{-\lambda f}]\log\E[e^{-\lambda f}]
+  = \sum_{k=1}^{N-1} \E\!\left[Y_k^\tau \log \frac{Y_k^\tau}{Y_{k-1}^\tau}\right].
+\]
+Put $\phi(u,v) := u\log(u/v) - u + v \ge 0$, which is jointly convex on $(0,\infty)^2$. For any positive reals $a_1,\dots,a_m$ with mean $\bar{a}$, concavity of $\log$ ($\frac{1}{m}\sum_s \log a_s \le \log \bar{a}$) gives $\frac{1}{m}\sum_r a_r \log(a_r/\bar{a}) \le \frac{1}{m^2}\sum_{r \ne s} \phi(a_r, a_s)$.
+
+Fix $k \in [N-1]$ and $m := N - k + 1$. Conditioned on $\cF_{k-1}^\tau$, let $R \subset [N]$ be the set of $m$ remaining values for $\pi(\tau(k)),\dots,\pi(\tau(N))$. For each $r \in R$, put $a_r := \E[e^{-\lambda f(\pi)} \mid \cF_{k-1}^\tau,\, \pi(\tau(k)) = r]$. For any ordered distinct pair $(r, s)$ in $R$, conditionally on $\cF_{k-1}^\tau$ and $\pi(\tau(k)) = r$, there is a unique random index $J(\pi, s) \in \{k+1,\dots,N\}$ with $\pi(\tau(J(\pi, s))) = s$, and the coupled permutation $\pi' := \pi \circ (\tau(k)\;\tau(J(\pi, s)))$ has the exact conditional law of $\pi$ given $\cF_{k-1}^\tau$ and $\pi(\tau(k)) = s$. By joint convexity of $\phi$,
+\begin{align*}
+  \phi(a_r, a_s)
+  &= \phi\bigl(\E[e^{-\lambda f(\pi)} \mid \cF_{k-1}^\tau, \pi(\tau(k))=r],\, \E[e^{-\lambda f(\pi')} \mid \cF_{k-1}^\tau, \pi(\tau(k))=r]\bigr) \\
+  &\le \E\bigl[\phi(e^{-\lambda f(\pi)}, e^{-\lambda f(\pi')}) \mid \cF_{k-1}^\tau, \pi(\tau(k))=r\bigr].
+\end{align*}
+Summing over $s \in R \setminus \{r\}$ corresponds bijectively to summing over $j' := J(\pi, s) \in \{k+1,\dots,N\}$; averaging over $r \in R$ and taking expectation over $\cF_{k-1}^\tau$ therefore yields
+\[
+  \E\!\left[Y_k^\tau \log \frac{Y_k^\tau}{Y_{k-1}^\tau}\right]
+  \le \frac{1}{N - k + 1}\sum_{j'=k+1}^N \E\!\left[\phi\bigl(e^{-\lambda f(\pi)},\, e^{-\lambda f(\pi^{(k,j')})}\bigr)\right],
+\]
+where $\pi^{(k,j')} := \pi \circ (\tau(k)\;\tau(j'))$.
+
+For fixed $(k, j')$, the pair $(\pi, \pi') := (\pi, \pi^{(k,j')})$ is exchangeable. With $\psi(x) := e^x - x - 1$, splitting on $\{f(\pi) \ge f(\pi')\}$ and $\{f(\pi) < f(\pi')\}$, relabeling on the second event, and writing $\Delta_+ := (f(\pi) - f(\pi'))_+ \in [0,c]$ yields
+\begin{align*}
+  \E\!\left[\phi\bigl(e^{-\lambda f(\pi)}, e^{-\lambda f(\pi')}\bigr)\right]
+  &= \E\!\left[e^{-\lambda f(\pi)}\bigl(\psi(\lambda\Delta_+) + e^{\lambda\Delta_+}\psi(-\lambda\Delta_+)\bigr)\right] \\
+  &= \E\!\left[e^{-\lambda f(\pi)}\,\lambda\Delta_+(e^{\lambda\Delta_+}-1)\right] \\
+  &\le \lambda(e^{\lambda c} - 1)\,\E\!\left[e^{-\lambda f(\pi)}\bigl(w_{\tau(k)}(\pi) + w_{\tau(j')}(\pi)\bigr)\right].
+\end{align*}
+Summing over $k = 1,\dots,N-1$ and averaging over $\tau \sim \Unif(S_N)$, each $t \in [N]$ has $I := \tau^{-1}(t) \sim \Unif([N])$, so the coefficient of $w_t(\pi)$ averages to
+\[
+  \E_\tau\!\left[\frac{N-I}{N-I+1} + \sum_{k=1}^{I-1} \frac{1}{N-k+1}\right]
+  = \frac{2}{N}\sum_{k=1}^{N-1} \frac{N-k}{N-k+1} < 2.
+\]
+Using $\sum_{t=1}^N w_t(\pi) \le a f(\pi)$ yields the modified logarithmic Sobolev inequality
+\[
+  \Ent(e^{-\lambda f}) \le A\lambda(e^{\lambda c} - 1)\,\E\bigl[f(\pi)e^{-\lambda f(\pi)}\bigr].
+\]
+Set $G(\lambda) := -\log\E[e^{-\lambda f(\pi)}]$. If $\mu := \E[f] = 0$, the claim is trivial; otherwise $G(\lambda) > 0$ for $\lambda > 0$, $G(0) = 0$, and $G'(0) = \mu$. Dividing by $\E[e^{-\lambda f}]$ gives $G(\lambda) - \lambda G'(\lambda) \le A\lambda(e^{\lambda c}-1)G'(\lambda)$, whence for all $t \in (0, \lambda]$ (using $1 + A(e^{tc}-1) \ge 1$ and convexity $\frac{e^{tc}-1}{t} \le \frac{e^{\lambda c}-1}{\lambda}$),
+\[
+  \frac{G'(t)}{G(t)} \ge \frac{1}{t} - \frac{A(e^{tc} - 1)}{t\bigl(1 + A(e^{tc} - 1)\bigr)}
+  \ge \frac{1}{t} - \frac{A(e^{\lambda c} - 1)}{\lambda}.
+\]
+Integrating from $\epsilon \in (0, \lambda)$ to $\lambda$ and letting $\epsilon \to 0^+$ (using $\lim_{\epsilon\to 0^+} G(\epsilon)/\epsilon = \mu$) yields $G(\lambda) \ge \lambda e^{-A(e^{\lambda c}-1)}\mu$.
+\end{proof}
+
+\begin{proposition}[Weak Roos inequality]
+\label{prop:weak-roos}
+There exists an absolute constant $c_0 \in (0, 1/2]$ such that for every integer $u \ge 2$, every real $u \times u$ array $(a_{ik})_{1 \le i,k \le u}$, and every $\theta \in \R$,
+\[
+  \left|\E_{\sigma \sim \Unif(S_u)}\!\left[e^{2\pi i \theta \sum_{k=1}^u a_{k,\sigma(k)}}\right]\right|
+  \le \exp\!\left(-\frac{c_0}{u^3}\sum_{1 \le i,j,k,l \le u} \distZ{\theta(a_{ik} - a_{jk} - a_{il} + a_{jl})}^2\right).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $m := \lfloor u/2 \rfloor \ge 1$. Draw independent $\pi_1, \pi_2 \sim \Unif(S_u)$ and $\varepsilon_1,\dots,\varepsilon_m \stackrel{\mathrm{i.i.d.}}{\sim} \Unif(\{0,1\})$, and set $\tau_\varepsilon := \prod_{r:\varepsilon_r=1} (2r-1\;\;2r)$. Because the transpositions $(2r-1\;\;2r)$ are pairwise disjoint, $\sigma := \pi_2 \circ \tau_\varepsilon \circ \pi_1^{-1} \sim \Unif(S_u)$, and conditioned on $(\pi_1, \pi_2)$ the $m$ binary choices $\varepsilon_r$ act independently on disjoint pairs of entries. Applying $|\cos(\pi x)| \le \sqrt{1 - 4\distZ{x}^2} \le e^{-2\distZ{x}^2}$ to each pair gives
+\[
+  \bigl|\E[e^{2\pi i \theta S_\sigma}]\bigr| \le \E_{\pi_1,\pi_2}\bigl[e^{-2 Z(\pi_1,\pi_2)}\bigr],
+  \qquad
+  Z(\pi_1,\pi_2) := \sum_{r=1}^m h\bigl(\pi_1(2r-1),\pi_1(2r);\, \pi_2(2r-1),\pi_2(2r)\bigr),
+\]
+where $h(i,j;k,l) := \distZ{\theta(a_{ik} - a_{jk} - a_{il} + a_{jl})}^2 \in [0, 1/4]$.
+
+For fixed $\pi_2$, put $h_r(\pi_1, \pi_2) := h(\pi_1(2r-1),\pi_1(2r);\pi_2(2r-1),\pi_2(2r))$. Any transposition $(i\;j)$ alters at most two pairs $r$, so $f(\pi_1) := Z(\pi_1,\pi_2)$ satisfies Theorem~\ref{thm:perm-mgf} with $c = 1/2$ and weights $w_{2r-1}(\pi_1) = w_{2r}(\pi_1) := h_r(\pi_1, \pi_2)$ (and $w_u = 0$ if $u$ is odd), giving $a = 2$ and $A = 4$. Setting $\lambda_1 := \kappa(2; 4, 1/2) \in (0, 2)$ yields $\E_{\pi_1}[e^{-2Z}] \le \exp(-\lambda_1 \mu(\pi_2))$, where $\mu(\pi_2) := \E_{\pi_1}[Z(\pi_1,\pi_2)]$.
+
+Next, for $\pi_2 \in S_u$ define $\tilde{w}_{2r-1}(\pi_2) = \tilde{w}_{2r}(\pi_2) := \E_{\pi_1}[h_r(\pi_1, \pi_2)]$ (and $\tilde{w}_u = 0$ if $u$ is odd). For any transposition $(i\;j)$, by linearity of expectation, symmetry $h(i',j';k,l) = h(i',j';l,k)$, and the inequality $(\E X)_+ \le \E(X_+)$, we have $\mu(\pi_2) - \mu(\pi_2 \circ (i\;j)) \le 1/2$, $(\mu(\pi_2) - \mu(\pi_2 \circ (i\;j)))_+ \le \tilde{w}_i(\pi_2) + \tilde{w}_j(\pi_2)$, and $\sum_{t=1}^u \tilde{w}_t(\pi_2) = 2\mu(\pi_2)$. Applying Theorem~\ref{thm:perm-mgf} a second time to $\mu(\pi_2)$ with $A = 4$, $c = 1/2$ at $\lambda = \lambda_1$ gives $\E_{\pi_1,\pi_2}[e^{-2Z}] \le \exp(-\lambda_2\,\E_{\pi_2}[\mu(\pi_2)])$ with $\lambda_2 := \kappa(\lambda_1; 4, 1/2) \in (0, \lambda_1) \subset (0, 2)$. Since $4\lfloor u/2 \rfloor u \ge (u-1)^2$ for all $u \ge 2$ and $h = 0$ when $i = j$ or $k = l$,
+\[
+  \E_{\pi_2}[\mu(\pi_2)]
+  = \frac{\lfloor u/2 \rfloor}{u^2(u-1)^2}\sum_{i \ne j,\, k \ne l} h(i,j;k,l)
+  \ge \frac{1}{4u^3}\sum_{i,j,k,l=1}^u h(i,j;k,l),
+\]
+giving the claim with the absolute constant $c_0 := \lambda_2/4 \in (0, 1/2]$.
+\end{proof}
+
+\section{Rank Reduction and Integer Embedding}
+\label{sec:rank-split}
+
+\subsection{Definitions and external inputs}
+
+\begin{definition}[Proper symmetric GAP]
+A \emph{proper symmetric generalized arithmetic progression (GAP) of rank $r \ge 0$} in an additive abelian group $G$ is a finite set
+\[
+  Q = \Bigl\{\sum_{t=1}^r m_t g_t : m_t \in \Z,\ -L_t \le m_t \le L_t\Bigr\}
+\]
+with generators $g_1,\dots,g_r \in G$ and non-negative integer dimensions $L_1,\dots,L_r \ge 0$ such that $|Q| = \prod_{t=1}^r (2L_t + 1)$ (all tuples represent distinct elements). When $r = 0$, $Q = \{0\}$ and $|Q| = 1$.
+\end{definition}
+
+\begin{definition}[Prime non-concentration]
+Let $\eta \in (0, 1)$ and let $\{a_i : i \in I\}$ be a finite indexed family of integers. We say $\{a_i : i \in I\}$ is \emph{$\eta$-non-concentrated modulo a prime $p \ge 2$} if $\#\{i \in I : a_i \equiv r \pmod p\} \le (1-\eta)|I|$ for every $r \in \{0,\dots,p-1\}$. It is \emph{$\eta$-non-concentrated modulo every prime} if this holds for all primes $p \ge 2$.
+\end{definition}
+
+Beyond Proposition~\ref{prop:weak-roos}, our proof relies on four standard results:
+\begin{enumerate}
+  \item \emph{Freiman $K$-isomorphisms} \cite[Lemma~5.25]{TaoVu06}: Every finite subset of a torsion-free additive abelian group admits a Freiman $K$-isomorphism into $\Z$ for any integer $K \ge 2$.
+  \item \emph{Long-range inverse theorem} \cite[Theorem~3.2]{NguyenVu11}: For any constant $\gamma > 0$, if a finite subset $X$ of a torsion-free abelian group $G$ satisfies $0 \in X$ and $|kX| \le k^\gamma |X|$ for some integer $k \ge 2$ (which may depend on $|X|$), then $X \subset Q$ for a proper symmetric GAP $Q \subset G$ of rank $r = O(\gamma)$ and size $|Q| = O_\gamma(k^{-r}|kX|)$.
+  \item \emph{Szemer\'edi--Trotter incidence theorem} \cite{SzemerediTrotter83} (with the explicit constant from Sz\'ekely's crossing-lemma proof \cite{Szekely97}): Any finite set $P$ of points and finite set $L$ of lines in $\R^2$ satisfy $I(P, L) \le 4\bigl(|P|^{2/3}|L|^{2/3} + |P|\bigr) + |L|$.
+  \item \emph{Combinatorial Berry--Esseen} \cite[Theorem~1.1 and eq.~(1.6)]{ChenFang15}: For $m \ge 2$ and a real $m \times m$ array $(c_{ij})$ with $\sum_i c_{ij} = \sum_j c_{ij} = 0$, $\frac{1}{m-1}\sum_{i,j} c_{ij}^2 = 1$, and $M_0 := \max_{i,j} |c_{ij}|$, the sum $W = \sum_{i=1}^m c_{i,\tau(i)}$ ($\tau \sim \Unif(S_m)$) satisfies $\sup_{z \in \R} |\P(W \le z) - \Phi(z)| \le 451 M_0$, where $\Phi$ is the standard normal CDF.
+\end{enumerate}
+
+\subsection{Permutation inverse theorem}
+
+For completeness, we derive the statement of \cite[Theorem~2.1]{DNPTV25} directly from Proposition~\ref{prop:weak-roos} and \cite[Theorem~3.2]{NguyenVu11} without invoking Roos's permanent estimates. Using a long-range inverse theorem at dilution scale $k \approx n^{1/2}$ compresses the resulting GAP size by $k^{-r} \approx n^{-r/2}$, while the level-set factor $m^{r/2}$ is absorbed by $e^{-m+2}$.
+
+\begin{proposition}[Permutation inverse theorem, after {\cite[Theorem~2.1]{DNPTV25}}]
+\label{thm:dnptv-inverse}
+Let $\theta_0 > 0$ and $\varepsilon \in (0, 1)$. There exist $R = R(\theta_0, \varepsilon) \in \N$, $C_{\mathrm{inv}} = C_{\mathrm{inv}}(\theta_0, \varepsilon) > 0$, and $N_{\mathrm{inv}} = N_{\mathrm{inv}}(\theta_0, \varepsilon) \in \N$ such that for all $n \ge N_{\mathrm{inv}}$ and any real sequences $w, v \in \R^n$, if $\rho := Q(\sum_{i=1}^n w_i v_{\pi(i)}) \ge n^{-\theta_0}$, then there exists a proper symmetric GAP $Q \subset \R$ of rank $r \le R$ and size $|Q| \le C_{\mathrm{inv}} \rho^{-1} n^{-r/2}$ containing $(w_i - w_j)(v_k - v_l)$ for at least $(1-\varepsilon)n^4$ quadruples $(i,j,k,l) \in [n]^4$.
+\end{proposition}
+
+\begin{proof}
+Set $a_{ij} := w_i v_j$, $y_{i,j,k,l} := (w_i - w_j)(v_k - v_l) = a_{ik} - a_{jk} - a_{il} + a_{jl}$, $n' := \lfloor \varepsilon n \rfloor \ge 1$ (for $n \ge N_{\mathrm{inv}}$), $k_{\max} := \lfloor \sqrt{n} \rfloor$, and $K := \max(2n, 4k_{\max} + 4)$. If all $a_{ij}$ coincide, then every $y_{i,j,k,l} = 0$ and $Q = \{0\}$ ($r = 0$, $|Q| = 1 \le \rho^{-1}$) satisfies the conclusion trivially (taking $C_{\mathrm{inv}} \ge 1$). Otherwise, since $\R$ is torsion-free, \cite[Lemma~5.25]{TaoVu06} provides a Freiman $K$-isomorphism $\psi : \{a_{ij}\} \to \Z$. Reducing modulo a prime $p > \max\bigl(2, 2K \max_{i,j}|\psi(a_{ij})|\bigr)$ yields a Freiman $K$-isomorphism $\phi : \{a_{ij}\} \to \F_p$; if $\pi_0 \in S_n$ achieves the maximum point probability $\rho = \P(\sum_i a_{i,\pi(i)} = \sum_i a_{i,\pi_0(i)})$, then $\rho \le \P(\sum_i \phi(a_{i,\pi(i)}) = x_\phi)$ for $x_\phi := \sum_i \phi(a_{i,\pi_0(i)}) \in \F_p$. Moreover, $\phi$ induces a well-defined map $\tilde{\phi}$ on $\{y_q\} \cup \{0\}$ via $\tilde{\phi}(y_{i,j,k,l}) := \phi(a_{ik}) - \phi(a_{jk}) - \phi(a_{il}) + \phi(a_{jl})$ (with $\tilde{\phi}(0) := 0$).
+
+By finite Fourier inversion on $\F_p$ and Proposition~\ref{prop:weak-roos} (setting $W_0 := 2/c_0 \ge 4$),
+\[
+  \rho \le \frac{1}{p}\sum_{t \in \F_p} \exp\!\left(-\frac{c_0}{n^3}\sum_{q \in [n]^4} \distZ{\frac{t\tilde{\phi}(y_q)}{p}}^2\right).
+\]
+Partitioning $\F_p$ into disjoint level sets $L_m := \bigl\{t \in \F_p : W_0(m-1)n^3 \le \sum_q \distZ{t\tilde{\phi}(y_q)/p}^2 < W_0 m n^3\bigr\}$ ($m \ge 1$) gives $\rho \le \frac{1}{p}\sum_{m \ge 1} e^{-2(m-1)} |L_m|$, so some $m \ge 1$ satisfies $|L_m| e^{-m+2} \ge \rho p$ (otherwise the sum is $< \rho/(e-1) < \rho$). Since $|L_m| \le p$ and $\rho \ge n^{-\theta_0}$, we have $m \le \theta_0 \log n + 2$.
+
+Double-counting over $(q, t) \in [n]^4 \times L_m$ and applying Markov shows that the set $B' := \bigl\{q \in [n]^4 : \sum_{t \in L_m} \distZ{t\tilde{\phi}(y_q)/p}^2 \le \frac{W_0 m}{n'}|L_m|\bigr\}$ has size $|B'| \ge (1 - n'/n)n^4 \ge (1-\varepsilon)n^4$. Put $A'' := \{\tilde{\phi}(y_q) : q \in B'\} \cup \{0\}$ and $L_m^* := \{a \in \F_p : \sum_{t \in L_m} \distZ{at/p}^2 \le \frac{1}{40}|L_m|\}$. For every $a \in L_m^*$, the inequality $\cos(2\pi z) \ge 1 - 20\distZ{z}^2$ gives
+\[
+  \left|\sum_{t \in L_m} e^{2\pi i a t/p}\right|
+  \ge \sum_{t \in L_m} \cos\!\left(\frac{2\pi a t}{p}\right)
+  \ge |L_m| - 20\sum_{t \in L_m} \distZ{\frac{a t}{p}}^2
+  \ge \frac{1}{2}|L_m|.
+\]
+By Parseval's identity on $\F_p$, $\frac{1}{4}|L_m|^2 |L_m^*| \le \sum_{a \in \F_p} \bigl|\sum_{t \in L_m} e^{2\pi i a t/p}\bigr|^2 = p|L_m|$, whence $|L_m^*| \le 4p/|L_m|$. Setting $k := \lfloor \sqrt{n'/(40 W_0 m)} \rfloor \le k_{\max}$ (so $k \ge 2$ for large $n$), for any $a = \sum_{s=1}^k a_s \in k A''$ subadditivity of $\distZ{\cdot}$ and Cauchy--Schwarz yield $\distZ{at/p}^2 \le k\sum_{s=1}^k \distZ{a_s t/p}^2$, and summing over $t \in L_m$ gives $k A'' \subset L_m^*$. Thus $|k A''| \le |L_m^*| \le 4p/|L_m| \le 4\rho^{-1} e^{-m+2}$.
+
+Pull back to $X_{\R} := \{y_q : q \in B'\} \cup \{0\} \subset \R$. Because $\tilde{\phi}(y_{j,i,k,l}) = -\tilde{\phi}(y_{i,j,k,l})$ and $\distZ{\cdot}$ is even, $B'$ is invariant under $(i, j) \mapsto (j, i)$, and hence $X_{\R}$ is symmetric (since $y_{j,i,k,l} = -y_{i,j,k,l}$). Writing each $y_{i,j,k,l}$ as a four-term signed sum of $\{a_{rs}\}$ (and $0$ as $a_{11}-a_{11}-a_{11}+a_{11}$), any equality between two $k$-term sums in $X_{\R}$ (or in $A''$) rearranges by moving negative terms to the opposite side into an equality between two sums of $4k \le 4k_{\max} < K$ elements of $\{a_{ij}\}$ (resp.\ $\phi(a_{ij})$). Conversely, the integer difference of the corresponding $\psi$-sums has absolute value at most $8k\max_{i,j}|\psi(a_{ij})| < 2K\max_{i,j}|\psi(a_{ij})| < p$, so an equality in $\F_p$ holds in $\Z$ and pulls back to $\R$. Hence the map induced by $\tilde{\phi}$ on $k$-term sums is a bijection between $k X_{\R}$ and $k A''$, giving
+\[
+  |k X_{\R}| = |k A''| \le 4\rho^{-1} e^{-m+2} \le 4e\, n^{\theta_0}.
+\]
+Setting $\gamma := 3 \theta_0 + 1$, for $n$ sufficiently large depending on $(\theta_0, \varepsilon)$ we have $k \ge n^{1/3}$ and hence $|k X_{\R}| \le 4e\, n^{\theta_0} \le k^\gamma \le k^\gamma |X_{\R}|$. Applying \cite[Theorem~3.2]{NguyenVu11} in $\R$ produces a proper symmetric GAP $Q \subset \R$ containing $X_{\R}$ of rank $r = O(\gamma)$ and size
+\[
+  |Q|
+  = O_\gamma\bigl(k^{-r}|k X_{\R}|\bigr)
+  = O_{\theta_0, \varepsilon}\!\bigl(\rho^{-1} n^{-r/2}\, m^{r/2} e^{-m+2}\bigr)
+  = O_{\theta_0, \varepsilon}\!\bigl(\rho^{-1} n^{-r/2}\bigr),
+\]
+using $\sup_{m \ge 1} m^{r/2} e^{-m+2} \le (r/(2e))^{r/2} e^2$ for $r \ge 1$ (and $e$ for $r = 0$).
+\end{proof}
+
+\subsection{Rank elimination, integer embedding, and prime stripping}
+
+Observe that for any equal-sized subsets $I, I' \subset [n]$ ($|I| = |I'| = m$), any nonzero scalings $\alpha_W, \alpha_V \ne 0$, and any shifts $\beta_W, \beta_V \in \R$, setting $w'_i := \alpha_W(w_i - \beta_W)$ ($i \in I$) and $v'_l := \alpha_V(v_l - \beta_V)$ ($l \in I'$) gives
+\begin{equation}
+\label{eq:core-affine}
+  \sum_{i \in I} w'_i v'_{\tau(i)}
+  = \alpha_W \alpha_V \sum_{i \in I} w_i v_{\tau(i)}
+  - \alpha_W\alpha_V\beta_V\sum_{i \in I} w_i
+  - \alpha_W\alpha_V\beta_W\sum_{l \in I'} v_l
+  + m\alpha_W\alpha_V\beta_W\beta_V
+\end{equation}
+for every bijection $\tau : I \to I'$. The last three terms depend only on $(I, I')$ and not on $\tau$, so $Q_\tau(\sum_{i \in I} w_i v_{\tau(i)}) = Q_\tau(\sum_{i \in I} w'_i v'_{\tau(i)})$ under independent affine rescalings of the two sequences.
+
+\begin{lemma}[Rank reduction and integer embedding]
+\label{lem:C1}
+Fix $\delta_0 \in (0, 1/100)$ and set $\varepsilon := (\delta_0/4)^2$. There exist $C_{\mathrm{emb}} = C_{\mathrm{emb}}(\delta_0) \ge 1$ and $N_{\mathrm{emb}} = N_{\mathrm{emb}}(\delta_0) \in \N$ such that for every $n \ge N_{\mathrm{emb}}$ and any two sequences of $n$ distinct real numbers $w, v \in \R^n$ with $\rho := Q(\sum_{i=1}^n w_i v_{\pi(i)}) \ge n^{-5/2}$, there exist subsets $J, K \subset [n]$ with $|J|, |K| \ge (1-\delta_0)n$, scalings $\alpha_W, \alpha_V > 0$, and shifts $\beta_W, \beta_V \in \R$ such that each of the two families
+\[
+  w'_j := \alpha_W(w_j - \beta_W) \quad (j \in J)
+  \qquad\text{and}\qquad
+  v'_l := \alpha_V(v_l - \beta_V) \quad (l \in K)
+\]
+consists of pairwise distinct integers in $\{0, 1, \dots, \lfloor C_{\mathrm{emb}}\, n \rfloor\}$.
+\end{lemma}
+
+\begin{proof}
+Apply Proposition~\ref{thm:dnptv-inverse} with $\theta_0 = 5/2$ and $\varepsilon = (\delta_0/4)^2$ to obtain $R, C_{\mathrm{inv}}(\varepsilon), N_{\mathrm{inv}}(\varepsilon)$. Choose $N_{\mathrm{emb}} = N_{\mathrm{emb}}(\delta_0) \ge \max(N_{\mathrm{inv}}(\varepsilon), 100)$ sufficiently large in terms of $R, C_{\mathrm{inv}}(\varepsilon)$, and $\delta_0$.
+
+For $n \ge N_{\mathrm{emb}}$ and $\rho \ge n^{-5/2}$, Proposition~\ref{thm:dnptv-inverse} yields a proper symmetric GAP $Q \subset \R$ of rank $r \le R$ and size $|Q| \le C_{\mathrm{inv}}(\varepsilon) n^{(5-r)/2}$ containing $(w_i - w_j)(v_k - v_l)$ for at least $(1-\varepsilon)n^4$ quadruples.
+
+If $Q = \{0\}$ (which covers both $r = 0$ and the degenerate case $r = 1, L_1 = 0$), distinctness allows only $2n^3 - n^2 < (1-\varepsilon)n^4$ zero quadruples, a contradiction for large $n$.
+
+Suppose $r \ge 2$. Because $Q$ is a proper symmetric GAP of rank $r \le R$, its sumset satisfies $|Q + Q| \le \prod_{t=1}^r (4L_t + 1) \le 2^r |Q|$. Averaging over $(j_0, l_0) \in [n]^2$ yields shifted sets $A := \{w_i - w_{j_0} : i \in [n]\}$ and $B := \{v_k - v_{l_0} : k \in [n]\}$ of size $n$ and a subset $E := \{(a, b) \in A \times B : ab \in Q\}$ of size $|E| \ge (1-\varepsilon)n^2$. Let $P := A \times (Q + Q) \subset \R^2$ ($|P| \le 2^r n |Q|$) and let $\mathcal{L} := \{\ell_{b, q} : (b, q) \in B \times Q\}$ be the family of $n|Q|$ distinct lines $\ell_{b, q} : y = bx + q$. Each pair $((a, b), q) \in E \times Q$ gives a distinct incidence $((a, ab + q), \ell_{b, q})$ because $ab + q \in Q + Q$ and $q$ ranges freely over $Q$. By the Szemer\'edi--Trotter theorem \cite{SzemerediTrotter83,Szekely97},
+\[
+  (1-\varepsilon)n^2 |Q| \le I(P, \mathcal{L}) \le 4\bigl((2^r n |Q|)^{2/3}(n|Q|)^{2/3} + 2^r n|Q|\bigr) + n|Q|.
+\]
+Canceling $|Q| > 0$, absorbing the linear terms $(4\cdot 2^r + 1)n \le \frac{1-\varepsilon}{2}n^2$ for $n \ge N_{\mathrm{emb}}$, and cubing gives
+\[
+  |Q| \ge \frac{(1-\varepsilon)^3}{512 \cdot 4^r}\, n^2 \gg_{R,\varepsilon} n^2,
+\]
+contradicting $|Q| \le C_{\mathrm{inv}}(\varepsilon) n^{(5-r)/2} \le C_{\mathrm{inv}}(\varepsilon) n^{3/2}$ for every $r \ge 2$ once $n \ge N_{\mathrm{emb}}$.
+
+Hence $r = 1$: $Q = \{m g : -L \le m \le L\}$ with $g \ne 0$ and $1 \le L = (|Q|-1)/2 < C_{\mathrm{inv}}(\varepsilon) n^2$. Rescale $\tilde{w}_i := w_i / |g|$, so $(\tilde{w}_i - \tilde{w}_j)(v_k - v_l) \in [-L, L] \cap \Z$ for at least $(1-\varepsilon)n^4$ quadruples. Set $\eta := \sqrt{\varepsilon} = \delta_0/4$. Call $(i, j) \in [n]^2$ \emph{good} if at most $\eta n^2$ pairs $(k, l)$ violate $(\tilde{w}_i - \tilde{w}_j)(v_k - v_l) \in [-L, L] \cap \Z$. At most $\eta n^2$ pairs are non-good; averaging over $i$ yields an anchor $i^*$ and $J_1 := \{j \in [n] : (i^*, j) \text{ good}\}$ with $|J_1| \ge (1-\eta)n$. By anchor-subtraction, for every $(j, j') \in J_1^2$, $(\tilde{w}_j - \tilde{w}_{j'})(v_k - v_l) \in [-2L, 2L] \cap \Z$ for at least $(1-2\eta)n^2$ pairs $(k, l)$.
+
+Sort $\{\tilde{w}_j : j \in J_1\}$ strictly increasingly as $u_1 < \dots < u_{|J_1|}$, and let $\Delta_{\mathrm{large}}^W := u_{|J_1|} - u_1$ and $\Delta_{\mathrm{small}}^W := \min_t (u_{t+1} - u_t) > 0$, so $\Delta_{\mathrm{large}}^W \ge (|J_1| - 1)\Delta_{\mathrm{small}}^W$. By the union bound, at least $(1-4\eta)n^2 = (1-\delta_0)n^2$ pairs $(k, l)$ satisfy both $\Delta_{\mathrm{small}}^W(v_k - v_l) \in [-2L, 2L] \cap \Z$ and $\Delta_{\mathrm{large}}^W(v_k - v_l) \in [-2L, 2L] \cap \Z$. Averaging over $k$ yields an anchor $k^*$ and $K \subset [n]$ with $|K| \ge (1-\delta_0)n$ such that by anchor-subtraction on $K$, for every $(l, l') \in K \times K$,
+\[
+  \Delta_{\mathrm{small}}^W (v_l - v_{l'}) \in [-4L, 4L] \cap \Z
+  \qquad\text{and}\qquad
+  \Delta_{\mathrm{large}}^W (v_l - v_{l'}) \in [-4L, 4L] \cap \Z.
+\]
+Setting $\alpha_V := \Delta_{\mathrm{small}}^W > 0$ and $\beta_V := \min_{l \in K} v_l$, every $v'_l := \alpha_V(v_l - \beta_V)$ ($l \in K$) is a distinct non-negative integer bounded (for $n \ge 100$) by
+\[
+  v'_l = \frac{\Delta_{\mathrm{small}}^W}{\Delta_{\mathrm{large}}^W}\cdot \Delta_{\mathrm{large}}^W(v_l - \beta_V)
+  \le \frac{4L}{|J_1| - 1} \le \frac{4 C_{\mathrm{inv}}(\varepsilon) n^2}{(1 - \delta_0/4)n - 1} \le 5 C_{\mathrm{inv}}(\varepsilon)\, n.
+\]
+Swapping the roles of $\tilde{w}$ and $v$ yields $J \subset [n]$ with $|J| \ge (1-\delta_0)n$, $\tilde{\alpha}_W > 0$, and $\tilde{\beta}_W \in \R$ mapping $\tilde{w}_j$ into $\{0,\dots,\lfloor C_{\mathrm{emb}}\, n \rfloor\}$ with $C_{\mathrm{emb}} := 5 C_{\mathrm{inv}}(\varepsilon) + 1$ (where the $+1$ ensures $5 C_{\mathrm{inv}}(\varepsilon)\, n \le \lfloor C_{\mathrm{emb}}\, n \rfloor$ for all $n \ge 1$). Setting $\alpha_W := \tilde{\alpha}_W / |g|$ and $\beta_W := |g|\tilde{\beta}_W$ gives $\alpha_W(w_j - \beta_W) = \tilde{\alpha}_W(\tilde{w}_j - \tilde{\beta}_W)$, proving the lemma and hence Theorem~\ref{thm:near-extremal}.
+\end{proof}
+
+\begin{lemma}[Prime-congruence stripping]
+\label{lem:C2}
+Let $\delta_0 \in (0, 1/100)$ and $C_{\mathrm{emb}} \ge 1$, and set $R_0 := \lceil \log_2(2C_{\mathrm{emb}} + 2)\rceil$ and $\eta_0 := \delta_0/(10 R_0)$. Let $n > 2C_{\mathrm{emb}} + 2$, and let $w' : J \to \{0,\dots,\lfloor C_{\mathrm{emb}}\, n \rfloor\}$ and $v' : K \to \{0,\dots,\lfloor C_{\mathrm{emb}}\, n \rfloor\}$ be injective on sets $|J|, |K| \ge (1-\delta_0)n$. Then there exist subsets $J_{\mathrm{cl}} \subset J$, $K_{\mathrm{cl}} \subset K$ with $|J_{\mathrm{cl}}|, |K_{\mathrm{cl}}| \ge (1 - 2\delta_0)n$ and injective integer maps $a : J_{\mathrm{cl}} \to \{0,\dots,\lfloor C_{\mathrm{emb}}\, n \rfloor\}$, $b : K_{\mathrm{cl}} \to \{0,\dots,\lfloor C_{\mathrm{emb}}\, n \rfloor\}$ of the form $a_j = (w'_j - B_W)/D_W$ and $b_l = (v'_l - B_V)/D_V$ (for integers $B_W, B_V \ge 0$ and positive integer divisors $D_W, D_V \ge 1$) such that both $a(J_{\mathrm{cl}})$ and $b(K_{\mathrm{cl}})$ are $\eta_0$-non-concentrated modulo every prime $p \ge 2$.
+\end{lemma}
+
+\begin{proof}
+We construct $(J_{\mathrm{cl}}, a)$ inductively (and $(K_{\mathrm{cl}}, b)$ independently). Set $J_0 := J$, $a^{(0)} := w'$, $B_0 := 0$, and $D_0 := 1$. At step $t \ge 0$, if $a^{(t)}(J_t)$ admits a prime $p_t \ge 2$ and residue $r_t \in \{0,\dots,p_t-1\}$ whose fiber $J_{t+1} := \{j \in J_t : a^{(t)}_j \equiv r_t \pmod{p_t}\}$ satisfies $|J_{t+1}| > (1-\eta_0)|J_t|$, we define $a^{(t+1)}_j := (a^{(t)}_j - r_t)/p_t$ on $J_{t+1}$, so that $a^{(t+1)}_j = (w'_j - B_{t+1})/D_{t+1}$ with $B_{t+1} := B_t + D_t r_t \in \Z_{\ge 0}$ and $D_{t+1} := D_t p_t$. Each refinement preserves injectivity and non-negativity, deletes fewer than $\eta_0 n$ indices, and shrinks the diameter by a factor of at least $p_t \ge 2$.
+
+This process must terminate before $R_0$ steps: after $R_0$ steps we would still have $|J_{R_0}| \ge (1 - \delta_0 - R_0 \eta_0)n = (1 - 1.1\delta_0)n \ge n/2$, forcing diameter at least $n/2 - 1$ by injectivity, whereas the diameter is at most $C_{\mathrm{emb}} n / 2^{R_0} \le \frac{C_{\mathrm{emb}} n}{2C_{\mathrm{emb}}+2} < n/2 - 1$ for $n > 2C_{\mathrm{emb}} + 2$. Stopping at the first $t < R_0$ where no such prime exists gives $|J_{\mathrm{cl}}| \ge (1 - 2\delta_0)n$ with the stated affine form and prime non-concentration.
+\end{proof}
+
+\section{Core Conditioning and a Uniform Local Central Limit Theorem}
+\label{sec:clt}
+
+In this section we pass from $(J_{\mathrm{cl}}, K_{\mathrm{cl}})$ to the random matched core $I := J_{\mathrm{cl}} \cap \pi^{-1}(K_{\mathrm{cl}})$ and establish a uniform one-dimensional integer permutation local central limit theorem on any bounded, prime-non-concentrated integer core $A = \{a_1,\dots,a_m\}$, $B = \{b_1,\dots,b_m\} \subset [0, C_{\mathrm{box}} m] \cap \Z$.
+
+\subsection{Hypergeometric core conditioning}
+
+Recall the standard hypergeometric lower-tail bound (cf.\ \cite[Proposition~2.2]{HPZ26}): for $1 \le k < N$, nonempty $T \subset [N]$ with $\alpha := |T|/N$, $\delta \in (0, 1)$, and $S \sim \Unif\binom{[N]}{k}$, conditioning an i.i.d.\ Bernoulli$(k/N)$ subset $S'$ on its modal size $|S'| = k$ (probability $\ge (N+1)^{-1}$) gives
+\begin{equation}
+\label{eq:hyper-chernoff}
+  \P\bigl(|S \cap T| \le (1-\delta)\alpha k\bigr) \le (N+1)\exp\!\left(-\frac{\delta^2 \alpha k}{2}\right).
+\end{equation}
+
+\begin{lemma}[Hypergeometric core conditioning]
+\label{lem:C3}
+Under the hypotheses and output of Lemma~\ref{lem:C2} (so $n > 2C_{\mathrm{emb}} + 2 \ge 4$), for $\pi \sim \Unif(S_n)$, set $I := J_{\mathrm{cl}} \cap \pi^{-1}(K_{\mathrm{cl}})$ and $I' := \pi(I)$, and let $\cG$ be the event that $m := |I| \ge (1 - 5\delta_0)n$ and both $\{a_i : i \in I\}$ and $\{b_l : l \in I'\}$ are $(\eta_0/2)$-non-concentrated modulo every prime $p \ge 2$. Then
+\[
+  Q\!\left(\sum_{i=1}^n w_i v_{\pi(i)}\right)
+  \le \P(\cG^c) + \sup_{(I, I') \in \cG} Q_{\tau \sim \Unif(\mathrm{Bij}(I, I'))}\!\left(\sum_{i \in I} a_i b_{\tau(i)}\right),
+\]
+and $\P(\cG^c) = o_{\delta_0, C_{\mathrm{emb}}}(n^{-5/2})$.
+\end{lemma}
+
+\begin{proof}
+Since $a_i = (\alpha_W/D_W)w_i - (\alpha_W\beta_W + B_W)/D_W$ ($i \in J_{\mathrm{cl}}$) and $b_l = (\alpha_V/D_V)v_l - (\alpha_V\beta_V + B_V)/D_V$ ($l \in K_{\mathrm{cl}}$), conditioning on $(I, I', \pi|_{[n]\setminus I})$ fixes $\sum_{i \notin I} w_i v_{\pi(i)}$ and leaves $\tau := \pi|_I \sim \Unif(\mathrm{Bij}(I, I'))$, so \eqref{eq:core-affine} gives the first inequality. For the core size, $m = |\pi^{-1}(K_{\mathrm{cl}}) \cap J_{\mathrm{cl}}|$ has mean $\mu_m \ge (1-2\delta_0)^2 n \ge (1-4\delta_0)n$, and $(1-\delta_0)\mu_m \ge (1-5\delta_0)n$; if $|J_{\mathrm{cl}}| = n$ or $|K_{\mathrm{cl}}| = n$ then $m \ge (1-2\delta_0)n$ deterministically, and otherwise \eqref{eq:hyper-chernoff} yields $\P(m < (1-5\delta_0)n) \le (n+1)e^{-\delta_0^2(1-4\delta_0)n/2}$.
+
+Conditioned on $|I| = m \ge (1-5\delta_0)n$, $I$ is uniform in $\binom{J_{\mathrm{cl}}}{m}$ and $I'$ is uniform in $\binom{K_{\mathrm{cl}}}{m}$. Primes $p > C_{\mathrm{emb}} n$ are satisfied automatically by injectivity into $\{0,\dots,\lfloor C_{\mathrm{emb}} n \rfloor\}$ (since $m \ge 4$ and $1 \le (1-\eta_0/2)m$). We treat the two sides separately: if $m = |J_{\mathrm{cl}}|$, then $I = J_{\mathrm{cl}}$ is $\eta_0$-non-concentrated deterministically by Lemma~\ref{lem:C2}; if $m < |J_{\mathrm{cl}}|$, then for each of the at most $(C_{\mathrm{emb}} n)^2$ pairs $(p, r)$ with $p \le C_{\mathrm{emb}} n$, the complement $T_{p,r} := \{j \in J_{\mathrm{cl}} : a_j \not\equiv r \pmod p\}$ has size $\ge \eta_0 |J_{\mathrm{cl}}|$, and \eqref{eq:hyper-chernoff} with $N = |J_{\mathrm{cl}}| \le n$ and $\delta = 1/2$ bounds the failure probability by $(C_{\mathrm{emb}} n)^2 (n+1) e^{-\eta_0(1-5\delta_0)n/8}$. Applying the identical dichotomy to $I' \subset K_{\mathrm{cl}}$ and taking a union bound yields
+\[
+  \P(\cG^c) \le (n+1)e^{-\delta_0^2(1-4\delta_0)n/2} + 2(C_{\mathrm{emb}} n)^2(n+1)e^{-\eta_0(1-5\delta_0)n/8} = o_{\delta_0, C_{\mathrm{emb}}}(n^{-5/2}). \qedhere
+\]
+\end{proof}
+
+\subsection{Central-arc and minor-arc estimates}
+
+We isolate two lemmas needed for the uniform local central limit theorem: a short truncation lemma transferring Berry--Esseen bounds to characteristic functions, and a minor-arc lower bound on the normalized Roos energy
+\[
+  \mathcal{E}(\theta) := \frac{1}{m^3}\sum_{i,j,k,l \in [m]} \distZ{\theta(a_i-a_j)(b_k-b_l)}^2.
+\]
+
+\begin{lemma}[Characteristic-function comparison]
+\label{lem:trunc-cf}
+Let $X$ be a real random variable with $\E[X^2] = 1$, let $Z \sim \mathcal{N}(0, 1)$, and set $\delta := \sup_{z \in \R}|F_X(z) - \Phi(z)|$. Then for every $t \in \R$,
+\[
+  \bigl|\E[e^{itX}] - e^{-t^2/2}\bigr| \le (2|t| + 4)\,\delta^{2/3}.
+\]
+\end{lemma}
+
+\begin{proof}
+If $\delta = 0$, then $F_X \equiv \Phi$ and the inequality is trivial. Assume $\delta > 0$. For $R > 0$ and $\clip_R(u) := \max(-R, \min(R, u))$, the identity $e^{it\,\clip_R(u)} = e^{itR} - it\int_{-R}^R \1_{\{u \le x\}} e^{itx}\,dx$ and Fubini on $[-R, R]$ give $|\E[e^{it\,\clip_R(X)}] - \E[e^{it\,\clip_R(Z)}]| \le 2R|t|\delta$. Since $|e^{itX} - e^{it\,\clip_R(X)}| \le 2\1_{\{|X| > R\}}$ and Chebyshev gives $\P(|X| > R), \P(|Z| > R) \le R^{-2}$, choosing $R := \delta^{-1/3}$ yields $(2|t| + 4)\delta^{2/3}$.
+\end{proof}
+
+\begin{lemma}[Minor-arc Roos energy lower bound]
+\label{lem:minor-arc}
+Fix $C_{\mathrm{box}} \ge 1$, $\eta_1 \in (0, 1/2)$, and $K > 0$. There exists $M_1 = M_1(C_{\mathrm{box}}, \eta_1, K) \in \N$ such that for all $m \ge M_1$, all $m$-element sets $A, B \subset [0, C_{\mathrm{box}} m] \cap \Z$ that are $\eta_1$-non-concentrated modulo every prime, and all $\theta$ with $\frac{1}{4C_{\mathrm{box}}^2 m^2} < |\theta| \le \frac{1}{2}$, we have $\mathcal{E}(\theta) > K\log m$.
+\end{lemma}
+
+\begin{proof}
+By symmetry assume $\theta \in \bigl(\frac{1}{4C_{\mathrm{box}}^2 m^2}, \frac{1}{2}\bigr]$, suppose for contradiction that $\mathcal{E}(\theta) \le K\log m$, and set $\gamma := 100\sqrt{K(\log m)/m}$ (which tends to $0$ as $m \to \infty$). We assume $m \ge M_1$ is large enough in terms of $C_{\mathrm{box}}, \eta_1, K$ (in particular $m \ge 100$).
+
+\smallskip
+\noindent\emph{Rational approximation.}
+By Markov's inequality, at most $10^{-4} m^4$ quadruples satisfy $\distZ{\theta(a_i-a_j)(b_k-b_l)} > \gamma$. Calling $(i, j)$ \emph{good} if at most $10^{-2} m^2$ pairs $(k, l)$ violate $\distZ{\theta(a_i-a_j)(b_k-b_l)} \le \gamma$, at most $10^{-2} m^2$ pairs $(i, j)$ fail to be good. Averaging over $i$ yields an anchor $i^*$ and $J \subset [m]$ with $|J| \ge 0.99\, m$ such that for all $j, j' \in J$, $\distZ{\theta(a_j-a_{j'})(b_k-b_l)} \le 2\gamma$ for at least $0.98\, m^2$ pairs $(k, l)$.
+
+Since $|J| \ge 0.99\, m$ distinct integers lie in $[0, C_{\mathrm{box}} m]$ (and $m \ge 100$ gives $|J| - 1 \ge m/2$), the minimal adjacent gap $d_1 := a_{j_1} - a_{j'_1}$ ($j_1, j'_1 \in J$) satisfies $1 \le d_1 \le 2 C_{\mathrm{box}}$. Averaging over $k$ for $(j_1, j'_1)$ and anchor-subtracting yields $K_0 \subset [m]$ with $|K_0| \ge 0.98\, m$ such that
+\begin{equation}
+\label{eq:K-mod1}
+  \distZ{\theta d_1 (b_l - b_{l'})} \le 4\gamma \qquad (\forall l, l' \in K_0).
+\end{equation}
+Taking the minimal adjacent gap $d_2 := b_{l_1} - b_{l'_1}$ ($l_1, l'_1 \in K_0$) gives $1 \le d_2 \le 2C_{\mathrm{box}}$ and $\distZ{\theta d_1 d_2} \le 4\gamma$. Setting $q_0 := d_1 d_2 \in [1, 4C_{\mathrm{box}}^2]$ and reducing to lowest terms yields $\theta = \frac{a'}{q} + \beta$ with $\gcd(a', q) = 1$, $1 \le q \le 4C_{\mathrm{box}}^2$, and $|\beta| \le 4\gamma$.
+
+\smallskip
+\noindent\emph{Refining the offset $|\beta|$.}
+Choose a residue $r_0 \bmod q$ so that $K_q := \{l \in K_0 : b_l \equiv r_0 \pmod q\}$ has size $|K_q| \ge |K_0|/q \ge m/(5C_{\mathrm{box}}^2)$. For $l, l' \in K_q$, $q \mid (b_l - b_{l'})$, so \eqref{eq:K-mod1} becomes $\distZ{\beta d_1 (b_l - b_{l'})} \le 4\gamma$. Suppose $|\beta| > \frac{1}{8 d_1 C_{\mathrm{box}} m}$, and set $x := |\beta| d_1$ and $H := \lfloor \frac{1}{8x} \rfloor$. Since $x \le 8 C_{\mathrm{box}} \gamma \to 0$ as $m \to \infty$, for large $m$ we have $H \gg_{C_{\mathrm{box}}} \gamma^{-1} \to \infty$ and $x H \ge \frac{1}{8} - x \ge \frac{1}{16}$. Partitioning $[0, C_{\mathrm{box}} m]$ into at most $2C_{\mathrm{box}} m / H$ half-open intervals $[sH, (s+1)H)$ of length $H$, by the pigeonhole principle some interval holds at least $|K_q| H / (2 C_{\mathrm{box}} m) \ge \frac{H}{10 C_{\mathrm{box}}^3}$ elements of $K_q$. For large $m$, the extrema in that interval satisfy $c_1 H \le b_{\max} - b_{\min} < H$ (with $c_1 := (20 C_{\mathrm{box}}^3)^{-1}$) and hence $\frac{c_1}{16} \le x(b_{\max} - b_{\min}) \le \frac{1}{8}$ (no wrap-around). Then \eqref{eq:K-mod1} gives $4\gamma \ge x(b_{\max} - b_{\min}) \ge c_1/16$, impossible for large $m$. Thus $|\beta| \le \frac{1}{8 d_1 C_{\mathrm{box}} m}$, so no wrap-around occurs on all of $K_q$; applying \eqref{eq:K-mod1} to the global extrema of $K_q$ (which differ by at least $|K_q| - 1 \gg_{C_{\mathrm{box}}} m$) yields $|\beta| \le C_{\mathrm{off}} \gamma / m$ for a constant $C_{\mathrm{off}} = C_{\mathrm{off}}(C_{\mathrm{box}})$.
+
+\smallskip
+\noindent\emph{Final contradiction.}
+First suppose $|\beta| \le \frac{1}{10 q C_{\mathrm{box}}^2 m^2}$. If $q = 1$, then $a' = 0$ (since $0 < \theta \le 1/2$ and $|\beta| \le 4\gamma < 1/4$ for large $m$) and $\theta = \beta \le \frac{1}{10 C_{\mathrm{box}}^2 m^2} < \frac{1}{4C_{\mathrm{box}}^2 m^2}$, contradicting the minor-arc hypothesis. If $2 \le q \le 4C_{\mathrm{box}}^2$, pick a prime $p \mid q$. By $\eta_1$-non-concentration modulo~$p$, the residue-class sizes $c_r$ of $A$ satisfy $0 \le c_r \le (1-\eta_1)m$ and $\sum_r c_r = m$; maximizing the convex sum $\sum_r c_r^2$ places mass on at most two classes, giving $\sum_r c_r^2 \le ((1-\eta_1)^2 + \eta_1^2)m^2$ and hence $\#\{(i,j) : p \nmid (a_i-a_j)\} = m^2 - \sum_r c_r^2 \ge 2\eta_1(1-\eta_1)m^2 > \eta_1 m^2$ (as $\eta_1 < 1/2$), and identically for $B$. Since $p$ is prime, at least $\eta_1^2 m^4$ quadruples have $q \nmid (a_i-a_j)(b_k-b_l)$, hence $\distZ{\frac{a'}{q}(a_i-a_j)(b_k-b_l)} \ge 1/q$ and $\distZ{\theta(a_i-a_j)(b_k-b_l)} \ge \frac{9}{10q}$, yielding $\mathcal{E}(\theta) \gg_{C_{\mathrm{box}}} \eta_1^2 m > K\log m$ for large $m$.
+
+Suppose instead that $\frac{1}{10 q C_{\mathrm{box}}^2 m^2} < |\beta| \le \frac{C_{\mathrm{off}} \gamma}{m}$. Choose a residue $r_1 \bmod q$ so that $A_q := \{i \in [m] : a_i \equiv r_1 \pmod q\}$ has size $|A_q| \ge m/q \ge \frac{m}{4C_{\mathrm{box}}^2}$, ensuring $\distZ{\theta(a_i-a_j)(b_k-b_l)} = \distZ{\beta(a_i-a_j)(b_k-b_l)}$ for $i, j \in A_q$. Partition $[0, C_{\mathrm{box}} m]$ into $N_1$ boxes $I_0,\dots,I_{N_1-1}$ as follows: if $|\beta| \le \frac{1}{4C_{\mathrm{box}}^2 m^2}$, set $H_2 := \lceil C_{\mathrm{box}} m \rceil$, $N_1 := 1$, and $I_0 := [0, C_{\mathrm{box}} m]$; otherwise, set $H_2 := \lfloor (4|\beta|)^{-1/2} \rfloor \ge 1$ (noting $H_2 \le (4|\beta|)^{-1/2} < C_{\mathrm{box}} m$), $N_1 := \lfloor C_{\mathrm{box}} m / H_2 \rfloor + 1 \le \frac{2C_{\mathrm{box}} m}{H_2}$, and $I_s := [sH_2, (s+1)H_2)$. In both cases $H_2 \to \infty$ as $m \to \infty$ (since $|\beta| \le C_{\mathrm{off}} \gamma/m \to 0$) and $N_1 \le \frac{2 C_{\mathrm{box}} m}{H_2}$.
+
+Restricting $\mathcal{E}(\theta)$ to quadruples $(i, j, k, l)$ for which $a_i, a_j \in A_q$ lie in a common box $I_{s_1}$ and $b_k, b_l \in B$ lie in a (possibly different) common box $I_{s_2}$, we have $|a_i - a_j|, |b_k - b_l| \le \min(C_{\mathrm{box}} m, H_2)$ and hence $|\beta(a_i - a_j)(b_k - b_l)| \le 1/4$ (preventing wrap-around). Because $s_1$ and $s_2$ vary independently over $\{0,\dots,N_1-1\}$, this restricted sum factors as
+\[
+  \mathcal{E}(\theta)
+  \ge \frac{\beta^2}{m^3}
+  \left(\sum_{s_1=0}^{N_1-1} \sum_{\substack{i,j \in A_q \\ a_i,a_j \in I_{s_1}}} (a_i - a_j)^2\right)\!
+  \left(\sum_{s_2=0}^{N_1-1} \sum_{\substack{k,l \in [m] \\ b_k,b_l \in I_{s_2}}} (b_k - b_l)^2\right).
+\]
+In any box holding $c$ distinct integers, $\sum (x_u - x_v)^2 \ge \frac{c^2(c^2-1)}{6} \ge \frac{c^4}{12} - 2$. Since the average occupancies $|A_q|/N_1$ and $m/N_1$ are at least a $C_{\mathrm{box}}$-dependent multiple of $H_2 \to \infty$ (exceeding $4$ for large $m$, so $\frac{1}{12}N_1 \bar{c}^4 - 2N_1 \ge \frac{1}{24} N_1 \bar{c}^4$), applying Jensen's inequality for $c \mapsto c^4$ separately to each factor gives
+\[
+  \mathcal{E}(\theta)
+  \ge \frac{\beta^2}{m^3}\cdot \frac{|A_q|^4}{24 N_1^3}\cdot \frac{m^4}{24 N_1^3}
+  \gg_{C_{\mathrm{box}}} \frac{\beta^2 H_2^6}{m}.
+\]
+If $|\beta| \le \frac{1}{4C_{\mathrm{box}}^2 m^2}$, then $H_2 \ge C_{\mathrm{box}} m$ and $|\beta| \gg_{C_{\mathrm{box}}} m^{-2}$ give $\mathcal{E}(\theta) \gg_{C_{\mathrm{box}}} m > K\log m$. If $|\beta| > \frac{1}{4C_{\mathrm{box}}^2 m^2}$, then $H_2 \asymp |\beta|^{-1/2}$ gives $H_2^6 \asymp |\beta|^{-3}$, and $m|\beta| \le C_{\mathrm{off}} \gamma$ yields
+\[
+  \mathcal{E}(\theta)
+  \gg_{C_{\mathrm{box}}} \frac{1}{m |\beta|}
+  \gg_{C_{\mathrm{box}}} \frac{1}{\gamma}
+  = \Omega_{C_{\mathrm{box}}, K}\!\left(\sqrt{\frac{m}{\log m}}\right) > K\log m
+\]
+for large $m$. In every case we reach a contradiction.
+\end{proof}
+
+\subsection{Uniform local central limit theorem}
+
+\begin{proposition}[Uniform one-dimensional integer permutation local CLT]
+\label{prop:C4}
+Fix $C_{\mathrm{box}} \ge 1$ and $\eta_1 \in (0, 1/2)$. For every $\varepsilon > 0$, there exists $M_0 = M_0(C_{\mathrm{box}}, \eta_1, \varepsilon) \in \N$ such that for all $m \ge M_0$ and all sets $A = \{a_1,\dots,a_m\}$ and $B = \{b_1,\dots,b_m\}$ of $m$ distinct integers in $[0, C_{\mathrm{box}} m]$ that are both $\eta_1$-non-concentrated modulo every prime $p \ge 2$, the random sum $L(\tau) = \sum_{i=1}^m a_i b_{\tau(i)}$ ($\tau \sim \Unif(S_m)$) satisfies
+\[
+  Q(L(\tau)) \le \left(\frac{12}{\sqrt{2\pi}} + \varepsilon\right) m^{-5/2}.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $\bar{a} := \frac{1}{m}\sum a_i$, $S_A := \sum (a_i - \bar{a})^2$, and similarly $\bar{b}, S_B$. Sorting $A$ as $x_1 < \dots < x_m$ gives $x_j - x_i \ge j - i$ ($j \ge i$), so $S_A = \frac{1}{2m}\sum_{i,j}(x_j - x_i)^2 \ge \frac{m(m^2-1)}{12}$ (and likewise for $S_B$). Hence for $m \ge 2$,
+\begin{equation}
+\label{eq:var-lower}
+  \sigma^2 := \Var(L(\tau)) = \frac{S_A S_B}{m-1} \ge \frac{m^2(m-1)(m+1)^2}{144} \ge \frac{m^5}{144}.
+\end{equation}
+
+Since $L(\tau) \in \Z$, writing $\varphi(\theta) := \E_\tau[e^{2\pi i \theta L(\tau)}]$ gives $\P(L(\tau) = x) = \int_{-1/2}^{1/2} e^{-2\pi i \theta x}\varphi(\theta)\,d\theta$. Set $T := \log m$. For large $m$ we have $T/\sigma < \frac{1}{4C_{\mathrm{box}}^2 m^2}$, and we split $Q(L(\tau)) \le I_{\mathrm{cent}} + I_{\mathrm{int}} + I_{\mathrm{min}}$ at $T/\sigma$ and $\frac{1}{4C_{\mathrm{box}}^2 m^2}$.
+
+On the central arc $|\theta| \le T/\sigma$, applying Chen--Fang \cite{ChenFang15} to $c_{ij} := (a_i - \bar{a})(b_j - \bar{b})/\sigma$ (where $\max_{i,j}|c_{ij}| \le 12 C_{\mathrm{box}}^2 m^{-1/2}$) gives $\delta = O(C_{\mathrm{box}}^2 m^{-1/2})$ for $X := (L(\tau) - m\bar{a}\bar{b})/\sigma = \sum_{i=1}^m c_{i,\tau(i)}$, which satisfies $|\varphi(\theta)| = |\E[e^{2\pi i \theta\sigma X}]|$. Integrating Lemma~\ref{lem:trunc-cf} at $t = 2\pi\sigma\theta$ over $|\theta| \le T/\sigma$ (noting $\int_{-T/\sigma}^{T/\sigma} 4\pi\sigma|\theta|\,d\theta = 4\pi T^2/\sigma$) yields
+\begin{equation}
+\label{eq:Icent-bound}
+  I_{\mathrm{cent}}
+  \le \int_{-T/\sigma}^{T/\sigma} e^{-2\pi^2\sigma^2\theta^2}\,d\theta + \frac{(4\pi T^2 + 8T)\delta^{2/3}}{\sigma}
+  \le \frac{12}{\sqrt{2\pi}\, m^{5/2}} + O_{C_{\mathrm{box}}}\!\left(\frac{(\log m)^2}{m^{5/2 + 1/3}}\right).
+\end{equation}
+
+On the intermediate arc $T/\sigma < |\theta| \le \frac{1}{4C_{\mathrm{box}}^2 m^2}$, every quadruple has $|\theta(a_i-a_j)(b_k-b_l)| \le 1/4$ (no wrap-around), so $\sum_{i,j,k,l}(a_i-a_j)^2(b_k-b_l)^2 = 4m^2(m-1)\sigma^2$ and $\frac{4(m-1)}{m} \ge 2$ ($m \ge 2$) give $\mathcal{E}(\theta) \ge 2\sigma^2\theta^2$, whence Proposition~\ref{prop:weak-roos} yields $|\varphi(\theta)| \le e^{-2 c_0 \sigma^2\theta^2} \le e^{-2 c_0 T^2}$ and
+\begin{equation}
+\label{eq:Iint-bound}
+  I_{\mathrm{int}} \le \frac{1}{2C_{\mathrm{box}}^2 m^2} e^{-2 c_0 (\log m)^2} = o_{C_{\mathrm{box}}}(m^{-5/2}).
+\end{equation}
+
+On the minor arc $\frac{1}{4C_{\mathrm{box}}^2 m^2} < |\theta| \le \frac{1}{2}$, Proposition~\ref{prop:weak-roos} and Lemma~\ref{lem:minor-arc} with $K := 5/c_0$ give $|\varphi(\theta)| \le e^{-c_0 \mathcal{E}(\theta)} \le m^{-5}$ for $m \ge M_1(C_{\mathrm{box}}, \eta_1, 5/c_0)$, so $I_{\mathrm{min}} \le m^{-5} = o(m^{-5/2})$. Combining \eqref{eq:Icent-bound}, \eqref{eq:Iint-bound}, and $I_{\mathrm{min}}$ completes the proof.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:sharp-const}}
+\label{sec:assembly}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharp-const}]
+We prove the uniform upper bound and the matching lower bound in turn.
+
+\smallskip
+\noindent\textbf{Upper bound.}
+Fix $\varepsilon > 0$, and choose $\delta_0 \in (0, 1/100)$ small enough that
+\[
+  \frac{12}{\sqrt{2\pi}}(1 - 5\delta_0)^{-5/2} < \frac{12}{\sqrt{2\pi}} + \frac{\varepsilon}{2}.
+\]
+Let $C_{\mathrm{emb}} = C_{\mathrm{emb}}(\delta_0) \ge 1$ and $N_{\mathrm{emb}} = N_{\mathrm{emb}}(\delta_0)$ be given by Lemma~\ref{lem:C1}, let $R_0 = \lceil \log_2(2C_{\mathrm{emb}} + 2)\rceil$ and $\eta_0 = \delta_0/(10 R_0)$ be as in Lemma~\ref{lem:C2}, and set $C_{\mathrm{box}} := 2 C_{\mathrm{emb}}$ and $\eta_1 := \eta_0 / 2$. Whenever $m \ge (1 - 5\delta_0)n$, we have $m \ge n/2$, so $[0, C_{\mathrm{emb}} n] \subset [0, C_{\mathrm{box}} m]$.
+
+Take $n$ large enough (depending on $\varepsilon, \delta_0$) that $n \ge \max(N_{\mathrm{emb}}, \lceil 2C_{\mathrm{emb}} + 3 \rceil)$, $(1 - 5\delta_0)n \ge M_0(C_{\mathrm{box}}, \eta_1, \varepsilon')$ in Proposition~\ref{prop:C4} with $\varepsilon' := \frac{\varepsilon}{4}(1 - 5\delta_0)^{5/2}$, and $\P(\cG^c) \le \frac{\varepsilon}{4} n^{-5/2}$ in Lemma~\ref{lem:C3}. For any two sequences $w, v$ of $n$ distinct real numbers, write $\rho := Q(\sum_{i=1}^n w_i v_{\pi(i)})$. If $\rho < n^{-5/2}$, then $\rho < \bigl(\frac{12}{\sqrt{2\pi}} + \varepsilon\bigr) n^{-5/2}$ immediately. Otherwise $\rho \ge n^{-5/2}$, and Lemmas~\ref{lem:C1}, \ref{lem:C2}, and~\ref{lem:C3} apply in sequence. On every good core $(I, I') \in \cG$, $\{a_i : i \in I\}$ and $\{b_l : l \in I'\}$ consist of $m = |I| \ge (1 - 5\delta_0)n$ distinct integers in $[0, C_{\mathrm{box}} m]$ that are $\eta_1$-non-concentrated modulo every prime. Proposition~\ref{prop:C4} then gives
+\[
+  \rho \le \P(\cG^c) + \left(\frac{12}{\sqrt{2\pi}} + \varepsilon'\right) m^{-5/2}
+  \le \frac{\varepsilon}{4} n^{-5/2} + \left(\frac{12}{\sqrt{2\pi}} + \varepsilon'\right)(1 - 5\delta_0)^{-5/2} n^{-5/2}
+  \le \left(\frac{12}{\sqrt{2\pi}} + \varepsilon\right) n^{-5/2}.
+\]
+Taking the supremum over $(w, v)$ and letting $\varepsilon \to 0^+$ yields $\limsup_{n \to \infty} \frac{n^{5/2} q_n}{n!} \le \frac{12}{\sqrt{2\pi}}$.
+
+\smallskip
+\noindent\textbf{Lower bound.}
+Take $w_i = v_i = i - 1$ for $i \in [n]$, so $A = B = \{0, 1, \dots, n-1\}$ ($m = n$, $C_{\mathrm{box}} = 1$). For every $n \ge 3$ and every prime $p \ge 2$, each residue class modulo~$p$ in $\{0,\dots,n-1\}$ has size at most $\lceil n/p \rceil \le \lceil n/2 \rceil \le \frac{2}{3}n$, so both $A$ and $B$ are $\eta_1$-non-concentrated modulo every prime with $\eta_1 = 1/3$.
+
+Let $L(\pi) := \sum_{i=1}^n (i-1)(\pi(i)-1)$, $\mu := \E[L] = \frac{n(n-1)^2}{4}$, $\sigma^2 := \Var(L) = \frac{n^2(n^2-1)^2}{144(n-1)} = (1+o(1))\frac{n^5}{144}$ (achieving equality in the first inequality of~\eqref{eq:var-lower}), and $x_0 := \lfloor \mu + 1/2 \rfloor \in \Z$ (so $|\mu - x_0| \le 1/2$). Writing $\varphi(\theta) := \E[e^{2\pi i \theta L(\pi)}]$, $X := (L - \mu)/\sigma$, $\varphi_X(t) := \E[e^{itX}]$, and $T := \log n$, Fourier inversion gives
+\[
+  \frac{q_n}{n!} \ge \P(L = x_0)
+  = \Re \int_{-1/2}^{1/2} e^{-2\pi i \theta x_0}\varphi(\theta)\,d\theta
+  \ge \Re \int_{|\theta| \le T/\sigma} e^{2\pi i \theta(\mu - x_0)}\varphi_X(2\pi\sigma\theta)\,d\theta - I_{\mathrm{int}} - I_{\mathrm{min}}.
+\]
+By \eqref{eq:Iint-bound} and Lemma~\ref{lem:minor-arc} (with $C_{\mathrm{box}} = 1$, $\eta_1 = 1/3$, $K = 5/c_0$), $I_{\mathrm{int}} + I_{\mathrm{min}} = o(n^{-5/2})$. On $|\theta| \le T/\sigma$, Lemma~\ref{lem:trunc-cf} (with $\delta = O(n^{-1/2})$) gives an approximation error $O(T^2 / (\sigma n^{1/3})) = o(n^{-5/2})$, while $\cos(2\pi\theta(\mu - x_0)) \ge 1 - \frac{\pi^2 T^2}{2\sigma^2} = 1 - o(1)$. Hence
+\[
+  \frac{q_n}{n!}
+  \ge (1 - o(1))\int_{-T/\sigma}^{T/\sigma} e^{-2\pi^2\sigma^2\theta^2}\,d\theta - o(n^{-5/2})
+  = \frac{1 - o(1)}{\sqrt{2\pi}\,\sigma} - o(n^{-5/2})
+  = \left(\frac{12}{\sqrt{2\pi}} - o(1)\right) n^{-5/2},
+\]
+so $\liminf_{n\to\infty} \frac{n^{5/2} q_n}{n!} \ge \frac{12}{\sqrt{2\pi}}$. Combining the two bounds proves Theorem~\ref{thm:sharp-const}.
+\end{proof}
+
+\section{Open Problems}
+\label{sec:open}
+
+\begin{enumerate}
+  \item \emph{Quantitative stability and lower thresholds in Theorem~\ref{thm:near-extremal}.} In Theorem~\ref{thm:near-extremal}, the ambient progression length $C(\delta_0)$ inherits unspecified rapid growth from \cite[Theorem~3.2]{NguyenVu11}. What is the optimal dependence of $C(\delta_0)$ on $\delta_0$? Moreover, our Szemer\'edi--Trotter bound $|Q| \gg_r n^2$ rules out every rank $r \ge 2$ whenever $\rho^{-1} n^{-1} \ll n^2$, i.e., down to $\rho \gg n^{-3 + \varepsilon}$, leaving open the precise threshold at which genuinely two-dimensional progressions (such as $n^{1/2} \times n^{1/2}$ grids) first appear among sequences with large point probability.
+  \item \emph{Sharp constants for general multiset profiles.} Theorem~\ref{thm:sharp-const} determines the sharp constant $12/\sqrt{2\pi}$ when both sequences are distinct, matching $w_i = v_i = i - 1$. For general $n$-element multisets with prescribed multiplicity profiles $(\lambda_1,\dots,\lambda_r)$ and $(\mu_1,\dots,\mu_s)$, the Gaussian local-CLT heuristic $(2\pi \Var(L))^{-1/2}$ evaluated at contiguous integer realizations suggests an asymptotically sharp constant whenever the variance is large; establishing this (for instance, when $w$ is distinct and $v$ is a uniform $m$-fold cover of $r$ distinct values) remains open.
+  \item \emph{Exact extremal configurations for finite $n$.} Analogously to Stanley's theorem \cite{Stanley80} for the Erd\H{o}s--Moser problem, is $w = v = \{1,\dots,n\}$ (up to affine maps) strictly extremal for $q_n$ for all sufficiently large $n$?
+\end{enumerate}
+
+\appendix
+
+\section{Formal Verification in Lean~4}
+\label{app:lean}
+
+\begingroup\sloppy
+The main results of this paper have been formally verified in Lean~4 (\texttt{v4.37.0}) against \texttt{Mathlib}, building on three library formalizations from \texttt{PaperLib} (\url{https://github.com/google-deepmind/formal-papers}, commit \texttt{8391c739}): the combinatorial Berry--Esseen theorem \cite{ChenFang15}, the Szemer\'edi--Trotter incidence theorem \cite{SzemerediTrotter83}, and the torsion-free Freiman / generalized progression library (together with \texttt{TauCeti}, \url{https://github.com/TauCetiProject/TauCeti}, commit \texttt{8da081f}, used internally for Minkowski's second theorem in our formalization of \cite[Theorem~3.2]{NguyenVu11} and for Gaussian density identities). All public declarations are exported in module \leanid{PermAnticoncentration.PublicAPI} (namespace \leanid{PermAnticoncentration}) of the companion repository \url{https://github.com/Bortor/perm-anticoncentration}. Running \texttt{lake build PermAnticoncentration.\allowbreak{}PublicAPI} and \texttt{lake build PermAnticoncentration.\allowbreak{}VerifyAxioms} checks \texttt{\#print axioms} on every declaration in Table~\ref{tab:lean-map} and confirms that each depends only on Lean's three standard logical axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with no \texttt{sorry} or additional axioms; all auxiliary scope specializations in Table~\ref{tab:lean-map} compose inside Lean to yield the exact main theorems in rows~1--2. A full breakdown of AI assistance and verification boundaries appears in \texttt{AI\_DISCLOSURE.md} in the repository.
+\endgroup
+
+\begin{table}[!htbp]
+\centering
+\caption{Exported Lean~4 declarations in \texttt{PermAnticoncentration.PublicAPI} corresponding to the results in this paper, together with scope notes where a declaration specializes a parameter.}
+\label{tab:lean-map}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+Result in paper & Exported declaration & Scope note \\
+\midrule
+Theorem~\ref{thm:sharp-const} & \leanid{sharp\_constant\_conjecture3} & Exact statement \\
+Theorem~\ref{thm:near-extremal} & \leanid{near\_extremal\_arithmetic\_structure} & Exact statement \\
+Theorem~\ref{thm:perm-mgf} & \leanid{perm\_self\_bounded\_mgf} & Exact statement \\
+Proposition~\ref{prop:weak-roos} & \leanid{weak\_roos\_bound} & Exact statement ($c_0 \in (0, 1/2]$) \\
+Proposition~\ref{thm:dnptv-inverse} & \leanid{dnptv\_inverse\_theorem} & Specialized to $\theta_0 = 5/2$ \\
+Lemma~\ref{lem:C1} (rank lower bound component) & \leanid{gap\_rank\_lower\_bound} & Exact Szemer\'edi--Trotter bound \\
+Lemma~\ref{lem:C1} (rank-$1$ embedding component) & \leanid{rank\_one\_double\_embedding} & Post-GAP double embedding \\
+Lemma~\ref{lem:C2} & \leanid{prime\_congruence\_stripping} & One-sided form (applied twice) \\
+Lemma~\ref{lem:C3} & \leanid{hypergeometric\_core\_conditioning} & Pointwise core-bound form \\
+Lemma~\ref{lem:minor-arc} & \leanid{minor\_arc\_energy\_bound} & Non-strict lower endpoint \\
+Proposition~\ref{prop:C4} & \leanid{uniform\_perm\_local\_clt} & Exact statement \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+
+\end{document}

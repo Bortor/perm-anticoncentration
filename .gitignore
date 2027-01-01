@@ -1,0 +1,72 @@
+# Lean 4 / Lake build caches
+lean/.lake/
+
+# Third-party literature downloads and workspace-local agent rules
+literature/
+.licenses/
+AGENTS.md
+
+# Internal AI worker transcripts, prompts, and draft checklists
+dsh_runs/
+PAPER_DRAFT_PROMPT.md
+PAPER2_DRAFT_PROMPT.md
+paper/DRAFT_NOTES.md
+paper2/DRAFT_NOTES.md
+release/
+
+# LaTeX intermediate build files (keep main.tex, references.bib, and main.pdf)
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+paper/*.toc
+paper2/*.aux
+paper2/*.bbl
+paper2/*.blg
+paper2/*.fdb_latexmk
+paper2/*.fls
+paper2/*.log
+paper2/*.out
+paper2/*.synctex.gz
+paper2/*.toc
+paper_sharp/*.aux
+paper_sharp/*.bbl
+paper_sharp/*.blg
+paper_sharp/*.fdb_latexmk
+paper_sharp/*.fls
+paper_sharp/*.log
+paper_sharp/*.out
+paper_sharp/*.synctex.gz
+paper_sharp/*.toc
+paper_logfree/*.aux
+paper_logfree/*.bbl
+paper_logfree/*.blg
+paper_logfree/*.fdb_latexmk
+paper_logfree/*.fls
+paper_logfree/*.log
+paper_logfree/*.out
+paper_logfree/*.synctex.gz
+paper_logfree/*.toc
+paper_unified/*.aux
+paper_unified/*.bbl
+paper_unified/*.blg
+paper_unified/*.fdb_latexmk
+paper_unified/*.fls
+paper_unified/*.log
+paper_unified/*.out
+paper_unified/*.synctex.gz
+paper_unified/*.toc
+
+# Python caches and temporary artifacts
+__pycache__/
+*.pyc
+.pytest_cache/
+*.tar.gz
+
+# OS / editor metadata
+.DS_Store
+Thumbs.db
