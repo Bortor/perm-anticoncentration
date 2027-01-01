@@ -15,13 +15,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Free disk space on runner
+        shell: bash
+        run: |
+          df -h
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/.ghcup
+          df -h
+
       - name: Install elan and Lean toolchain
         run: |
           curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
       - name: Fetch Mathlib cache
-        run: lake exe cache get
+        shell: bash
+        run: |
+          lake exe cache get
+          rm -rf "$HOME/.cache/mathlib"
+          df -h
 
       - name: Build PublicAPI and run VerifyAxioms
         shell: bash

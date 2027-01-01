@@ -58,6 +58,6 @@ lake build PermAnticoncentration.PublicAPI PermAnticoncentration.VerifyAxioms
 
 ## Disclosure & License
 
-The proof exploration, Lean 4 formalization, and manuscript drafting were conducted with extensive AI assistance (Google Gemini / Antigravity, DeepSeek V4.1 Flash 1214, and Kimi K3.2 Flash) under human direction (`Bortor Huang`, ORCID [`0009-0001-9124-6721`](https://orcid.org/0009-0001-9124-6721)); the human contributor has not verified the informal proofs line by line (`none` human-verification level on Hexagon), and mathematical correctness is certified by the Lean 4 kernel. See [`AI_DISCLOSURE.md`](AI_DISCLOSURE.md) for the complete division of labor, tools used, and trust boundary.
+The proof exploration, Lean 4 formalization, and manuscript drafting were conducted with extensive AI assistance (Google Gemini / Antigravity, DeepSeek V4.1 Flash 1214, and Kimi K3.2 Flash) under human direction (`Bortor Huang`, ORCID [`0009-0001-9124-6721`](https://orcid.org/0009-0001-9124-6721)). The human contributor has not verified the informal proofs line by line; mathematical correctness is certified by the Lean 4 kernel. See [`AI_DISCLOSURE.md`](AI_DISCLOSURE.md) for the complete division of labor, tools used, and trust boundary.
 
 Released under the [Apache License 2.0](LICENSE).
