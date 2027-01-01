@@ -1,4 +1,8 @@
-import PermAnticoncentration.ZeroLog_HPZ12
+module
+
+public import PermAnticoncentration.ZeroLog_HPZ12
+
+@[expose] public section
 
 open scoped BigOperators
 open scoped Classical

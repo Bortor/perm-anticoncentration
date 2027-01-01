@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 open scoped BigOperators
 open scoped Classical
@@ -2576,7 +2580,7 @@ def boolToggle (ε : Fin m → Bool) : Equiv.Perm (Fin m × Bool) where
 
 variable {u : ℕ} (e : ((Fin m × Bool) ⊕ Fin (u - 2 * m)) ≃ Fin u)
 
-private def pairPos (r : Fin m) (b : Bool) : Fin u := e (Sum.inl (r, b))
+def pairPos (r : Fin m) (b : Bool) : Fin u := e (Sum.inl (r, b))
 
 def remPos (c : Fin (u - 2 * m)) : Fin u := e (Sum.inr c)
 

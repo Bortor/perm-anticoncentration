@@ -1,6 +1,10 @@
-import PaperLib.Probability.SteinMethod.CombinatorialCLT.BerryEsseen
-import TauCeti.Probability.Distributions.Gaussian.Cdf
-import TauCeti.Probability.Distributions.Gaussian.PDF
+module
+
+public import PaperLib.Probability.SteinMethod.CombinatorialCLT.BerryEsseen
+public import TauCeti.Probability.Distributions.Gaussian.Cdf
+public import TauCeti.Probability.Distributions.Gaussian.PDF
+
+@[expose] public section
 
 open scoped BigOperators Classical NNReal
 open MeasureTheory ProbabilityTheory Set

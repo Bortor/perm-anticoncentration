@@ -1,4 +1,6 @@
-import PermAnticoncentration.PublicAPI
+module
+
+public import PermAnticoncentration.PublicAPI
 
 #print axioms PermAnticoncentration.sharp_constant_conjecture3
 #print axioms PermAnticoncentration.near_extremal_arithmetic_structure

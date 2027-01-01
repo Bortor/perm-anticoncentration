@@ -1,6 +1,10 @@
-import PermAnticoncentration.PawlowskiSCD
-import PermAnticoncentration.FreimanIso
-import PermAnticoncentration.HalaszFiniteSum
+module
+
+public import PermAnticoncentration.PawlowskiSCD
+public import PermAnticoncentration.FreimanIso
+public import PermAnticoncentration.HalaszFiniteSum
+
+@[expose] public section
 
 open scoped BigOperators
 open scoped Classical

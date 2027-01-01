@@ -1,5 +1,9 @@
-import PermAnticoncentration.TargetC_C1C2
-import PermAnticoncentration.HypergeometricChernoff
+module
+
+public import PermAnticoncentration.TargetC_C1C2
+public import PermAnticoncentration.HypergeometricChernoff
+
+@[expose] public section
 
 open scoped BigOperators
 open scoped Classical

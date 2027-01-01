@@ -1,4 +1,8 @@
-import PermAnticoncentration.ZeroLog_ConjectureA1
+module
+
+public import PermAnticoncentration.ZeroLog_ConjectureA1
+
+@[expose] public section
 
 open scoped BigOperators
 open scoped Classical

@@ -1,19 +1,23 @@
-import PermAnticoncentration.Defs
-import PaperLib.Combinatorics.Additive.Bohr
-import PaperLib.Combinatorics.Additive.GeneralizedProgression.Basic
-import PaperLib.Combinatorics.Additive.GeneralizedProgression.BohrProgression
-import PaperLib.Combinatorics.Additive.GeneralizedProgression.Freiman
-import PaperLib.Combinatorics.Additive.GeneralizedProgression.ProperEmbedding
-import PaperLib.Combinatorics.Additive.GeneralizedProgression.RuzsaModel
-import PaperLib.Probability.ArakInequality.GapGeometry
-import TauCeti.Algebra.Module.ZLattice.Covolume
-import TauCeti.Algebra.Module.ZLattice.SuccessiveMinima
-import TauCeti.Algebra.Order.BigOperators.Factorial
-import TauCeti.Analysis.Convex.Body
-import TauCeti.Analysis.Convex.Gauge.Basic
-import TauCeti.Analysis.InnerProductSpace.Gram.Hadamard
-import TauCeti.MeasureTheory.Measure.Lebesgue.OrthogonalSlices
-import TauCeti.NumberTheory.GeometryOfNumbers.MinkowskiSecond
+module
+
+public import PermAnticoncentration.Defs
+public import PaperLib.Combinatorics.Additive.Bohr
+public import PaperLib.Combinatorics.Additive.GeneralizedProgression.Basic
+public import PaperLib.Combinatorics.Additive.GeneralizedProgression.BohrProgression
+public import PaperLib.Combinatorics.Additive.GeneralizedProgression.Freiman
+public import PaperLib.Combinatorics.Additive.GeneralizedProgression.ProperEmbedding
+public import PaperLib.Combinatorics.Additive.GeneralizedProgression.RuzsaModel
+public import PaperLib.Probability.ArakInequality.GapGeometry
+public import TauCeti.Algebra.Module.ZLattice.Covolume
+public import TauCeti.Algebra.Module.ZLattice.SuccessiveMinima
+public import TauCeti.Algebra.Order.BigOperators.Factorial
+public import TauCeti.Analysis.Convex.Body
+public import TauCeti.Analysis.Convex.Gauge.Basic
+public import TauCeti.Analysis.InnerProductSpace.Gram.Hadamard
+public import TauCeti.MeasureTheory.Measure.Lebesgue.OrthogonalSlices
+public import TauCeti.NumberTheory.GeometryOfNumbers.MinkowskiSecond
+
+@[expose] public section
 
 open Finset
 open scoped BigOperators
@@ -135,7 +139,7 @@ private lemma iterSum_exists_shift_add {G : Type*} [AddCommGroup G] [DecidableEq
     obtain ⟨u, hu, v, hv, rfl⟩ := ha
     obtain ⟨b₁, hb₁, rfl⟩ := iterSum_exists_shift_add hAB k u hu
     obtain ⟨b₂, hb₂, rfl⟩ := hAB v hv
-    refine ⟨b₁ + b₂, Finset.mem_add.mpr ⟨b₁, hb₁, b₂, hb₂, rfl⟩, ?_⟩
+    refine ⟨b₁ + b₂, by rw [Finset.iterSum_succ]; exact Finset.mem_add.mpr ⟨b₁, hb₁, b₂, hb₂, rfl⟩, ?_⟩
     rw [succ_nsmul]
     abel
 
@@ -828,7 +832,7 @@ private lemma cp_drop_dim_succ_twoSided {G : Type*} [AddCommGroup G] [IsAddTorsi
     have heval_eq : Q.eval ℓ = Q'.eval c := by
       dsimp only [ℓ]
       rw [CenteredProgression.eval_sub, CenteredProgression.eval_zsmul]
-      have hQb' : Q.eval b' = 0 := hb'_sum
+      have hQb' : Q.eval b' = 0 := by rw [CenteredProgression.eval_def]; exact hb'_sum
       rw [hQb', smul_zero, sub_zero]
       rw [CenteredProgression.eval_def, CenteredProgression.eval_def]
       calc
@@ -918,7 +922,10 @@ private lemma cp_drop_dim_succ_twoSided {G : Type*} [AddCommGroup G] [IsAddTorsi
               rw [show dW = m from hmW, singleStepDilationBound_def]
               simp only [Nat.add_sub_cancel, Nat.cast_mul, Nat.cast_add, Nat.cast_pow, Nat.cast_one]
       exact_mod_cast htotal_real
-    exact heval_eq ▸ CenteredProgression.eval_mem_toFinset
+    have hev_dil : (Q.dilate (singleStepDilationBound (m + 1))).eval ℓ = Q.eval ℓ := by
+      simp only [CenteredProgression.eval_def, CenteredProgression.dilate]
+    rw [← heval_eq, ← hev_dil]
+    exact CenteredProgression.eval_mem_toFinset
       (P := Q.dilate (singleStepDilationBound (m + 1))) hℓ_bd
 
 /-- Two-sided single-step dimension reduction for centered progressions in torsion-free abelian
@@ -1050,7 +1057,7 @@ theorem coalesce_centeredProgression {G : Type*} [AddCommGroup G] [IsAddTorsionF
       exact Q.toFinset_dilate_mono (coalesceDilate_mono (Nat.le_succ d₀))
     · by_cases hP_prop : P.IsProper
       · by_cases hP_lprop : P.IsKProper l
-        · refine ⟨P.dilate l, le_rfl, hP_lprop, Subset.rfl, ?_⟩
+        · refine ⟨P.dilate l, le_rfl, (CenteredProgression.isKProper_def P l).mp hP_lprop, Subset.rfl, ?_⟩
           simpa [CenteredProgression.dilate_one] using
             (P.dilate l).toFinset_dilate_mono (one_le_coalesceDilate (d₀ + 1))
         · let S := (Finset.Icc 1 l).filter fun m => P.IsKProper m
@@ -1079,7 +1086,7 @@ theorem coalesce_centeredProgression {G : Type*} [AddCommGroup G] [IsAddTorsionF
               have h1 : l ≤ (m + 1) * D * L₀ := hsmall.le
               have h2 : (m + 1) * D * L₀ ≤ (2 * m) * D * L₀ := by gcongr
               linarith
-            refine ⟨P.dilate m, le_rfl, hm_prop, P.toFinset_dilate_mono hm_le, ?_⟩
+            refine ⟨P.dilate m, le_rfl, (CenteredProgression.isKProper_def P m).mp hm_prop, P.toFinset_dilate_mono hm_le, ?_⟩
             have h1 : (P.dilate l).toFinset ⊆ (P.dilate ((2 * D * L₀) * m)).toFinset :=
               P.toFinset_dilate_mono hl_le_bd
             have h2 : (P.dilate ((2 * D * L₀) * m)).toFinset =
@@ -1088,7 +1095,8 @@ theorem coalesce_centeredProgression {G : Type*} [AddCommGroup G] [IsAddTorsionF
             have h3 : 2 * D * L₀ ≤ coalesceDilate (d₀ + 1) := le_max_left _ _
             exact h1.trans (h2 ▸ (P.dilate m).toFinset_dilate_mono h3)
           · push Not at hsmall
-            have hPm1_not : ¬ (P.dilate (m + 1)).IsProper := hm1_not
+            have hPm1_not : ¬ (P.dilate (m + 1)).IsProper :=
+              fun h => hm1_not ((CenteredProgression.isKProper_def P (m + 1)).mpr h)
             obtain ⟨P₁, hP₁_sub, hP₁_sup, hP₁_dim⟩ :=
               cp_exists_drop_dim_of_not_isProper_twoSided (P.dilate (m + 1)) hPm1_not
             rw [CenteredProgression.dilate_dim, hP_eq] at hP₁_dim hP₁_sup
@@ -1514,8 +1522,10 @@ theorem exists_proper_centeredProgression_subset_add_sub_add
   have hP_prop : P.IsProper := by
     rw [CenteredProgression.isProper_def]
     intro ℓ₁ hℓ₁ ℓ₂ hℓ₂ heval
-    have hℓ₁' : ℓ₁ ∈ Q.box := hℓ₁
-    have hℓ₂' : ℓ₂ ∈ Q.box := hℓ₂
+    have hℓ₁' : ℓ₁ ∈ Q.box := by
+      simpa [CenteredProgression.mem_box] using Finset.mem_coe.mp hℓ₁
+    have hℓ₂' : ℓ₂ ∈ Q.box := by
+      simpa [CenteredProgression.mem_box] using Finset.mem_coe.mp hℓ₂
     have h1 : liftDiff4 A₁ φ (Q.eval ℓ₁) = P.eval ℓ₁ :=
       liftDiff4_eval_centeredProgression hA₁_ne hiso Q hQ_sub hℓ₁'
     have h2 : liftDiff4 A₁ φ (Q.eval ℓ₂) = P.eval ℓ₂ :=
@@ -1527,7 +1537,8 @@ theorem exists_proper_centeredProgression_subset_add_sub_add
     have heq_Z : Q.eval ℓ₁ = Q.eval ℓ₂ :=
       liftDiff4_injOn hiso (Finset.mem_coe.mpr hQ1) (Finset.mem_coe.mpr hQ2)
         (h1.trans (heval.trans h2.symm))
-    exact hQ_prop hℓ₁' hℓ₂' heq_Z
+    rw [CenteredProgression.isProper_def] at hQ_prop
+    exact hQ_prop (Finset.mem_coe.mpr hℓ₁') (Finset.mem_coe.mpr hℓ₂') heq_Z
   have hP_sub : P.toFinset ⊆ (F + F) - (F + F) := by
     intro y hy
     obtain ⟨ℓ, hℓ, rfl⟩ := CenteredProgression.mem_toFinset.mp hy
@@ -1541,8 +1552,8 @@ theorem exists_proper_centeredProgression_subset_add_sub_add
       (Finset.add_mem_add (hA₁_sub ha₁) (hA₁_sub ha₂))
       (Finset.add_mem_add (hA₁_sub ha₃) (hA₁_sub ha₄))
   have hP_card_eq : #P.toFinset = #Q.toFinset := by
-    rw [hP_prop.card_toFinset_eq_volume, hQ_card_vol]
-    rfl
+    rw [hP_prop.card_toFinset_eq_volume, hQ_card_vol,
+      CenteredProgression.volume_def, CenteredProgression.volume_def]
   have hB₁_le_N : (#B₁ : ℝ) ≤ (N : ℝ) := by
     exact_mod_cast (Finset.card_le_univ B₁).trans_eq (ZMod.card N)
   have hc₁_pos : (0 : ℝ) < 8 * (c₁ : ℝ) := by
@@ -1821,7 +1832,11 @@ private lemma strip_small_coords {G : Type*} [AddCommGroup G]
               dsimp only [Q']
               congr 2
               exact (congr_arg Subtype.val (e.apply_symm_apply j)).symm
-    have hQ_eq := hQ hℓ₁_box hℓ₂_box ((hev_eq m₁).trans (heval.trans (hev_eq m₂).symm))
+    have hQ_inj : Set.InjOn Q.eval (Q.box : Set (Fin Q.dim → ℤ)) := by
+      rwa [CenteredProgression.isProper_def] at hQ
+    have hQ_eq := hQ_inj
+      (Finset.mem_coe.mpr hℓ₁_box) (Finset.mem_coe.mpr hℓ₂_box)
+      ((hev_eq m₁).trans (heval.trans (hev_eq m₂).symm))
     ext t
     have htI : (e t).val ∈ I := (e t).2
     have hcongr := congr_fun hQ_eq (e t).val

@@ -1,5 +1,9 @@
-import Mathlib
-import PaperLib.Combinatorics.PointPlaneIncidence.Basic
+module
+
+public import Mathlib
+public import PaperLib.Combinatorics.PointPlaneIncidence.Basic
+
+@[expose] public section
 
 open scoped Classical
 open scoped LinearAlgebra.Projectivization

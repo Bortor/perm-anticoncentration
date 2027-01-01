@@ -1,4 +1,8 @@
-import PermAnticoncentration.RoosElementary
+module
+
+public import PermAnticoncentration.RoosElementary
+
+@[expose] public section
 
 open scoped BigOperators
 open scoped Classical

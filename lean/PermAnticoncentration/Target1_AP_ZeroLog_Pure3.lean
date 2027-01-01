@@ -1,7 +1,11 @@
-import PermAnticoncentration.RoosElementary
-import PermAnticoncentration.SubgroupMDL_Finite
-import PermAnticoncentration.DyadicBlocking
-import PermAnticoncentration.Target1_Renyi_ConjW
+module
+
+public import PermAnticoncentration.RoosElementary
+public import PermAnticoncentration.SubgroupMDL_Finite
+public import PermAnticoncentration.DyadicBlocking
+public import PermAnticoncentration.Target1_Renyi_ConjW
+
+@[expose] public section
 
 open scoped BigOperators
 open scoped Classical

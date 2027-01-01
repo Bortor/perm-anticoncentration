@@ -1,10 +1,14 @@
-import PermAnticoncentration.TargetB
-import PermAnticoncentration.DNPTV_Inverse
-import PermAnticoncentration.TargetC_C1C2
-import PermAnticoncentration.TargetC_MinorArc
-import PermAnticoncentration.TargetC_C3
-import PermAnticoncentration.TargetC_C4Analytic
-import PermAnticoncentration.GapSzemerediTrotter
+module
+
+public import PermAnticoncentration.TargetB
+public import PermAnticoncentration.DNPTV_Inverse
+public import PermAnticoncentration.TargetC_C1C2
+public import PermAnticoncentration.TargetC_MinorArc
+public import PermAnticoncentration.TargetC_C3
+public import PermAnticoncentration.TargetC_C4Analytic
+public import PermAnticoncentration.GapSzemerediTrotter
+
+@[expose] public section
 
 open scoped BigOperators
 open scoped Classical

@@ -1,6 +1,10 @@
-import PermAnticoncentration.Defs
-import PermAnticoncentration.DNPTV_Inverse
-import PermAnticoncentration.GapSzemerediTrotter
+module
+
+public import PermAnticoncentration.Defs
+public import PermAnticoncentration.DNPTV_Inverse
+public import PermAnticoncentration.GapSzemerediTrotter
+
+@[expose] public section
 
 open scoped BigOperators
 open scoped Classical

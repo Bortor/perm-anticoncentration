@@ -1,4 +1,8 @@
-import PermAnticoncentration.Defs
+module
+
+public import PermAnticoncentration.Defs
+
+@[expose] public section
 
 open scoped BigOperators
 open scoped Classical

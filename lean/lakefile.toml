@@ -1,6 +1,6 @@
 name = "PermAnticoncentration"
 version = "0.1.0"
-defaultTargets = ["PermAnticoncentration"]
+defaultTargets = ["PermAnticoncentration", "Challenge", "Solution"]
 
 [[require]]
 name = "mathlib"
@@ -14,3 +14,11 @@ rev = "8391c739c56881e15eedc60678b787bd7d558f9f"
 
 [[lean_lib]]
 name = "PermAnticoncentration"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

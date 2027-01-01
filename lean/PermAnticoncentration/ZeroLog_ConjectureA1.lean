@@ -1,6 +1,10 @@
-import PermAnticoncentration.Target1_AP_ZeroLog_Pure3
-import PermAnticoncentration.RudnevAxiom
-import PermAnticoncentration.SplittingPrime
+module
+
+public import PermAnticoncentration.Target1_AP_ZeroLog_Pure3
+public import PermAnticoncentration.RudnevAxiom
+public import PermAnticoncentration.SplittingPrime
+
+@[expose] public section
 
 open scoped BigOperators
 open scoped Classical

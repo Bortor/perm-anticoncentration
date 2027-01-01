@@ -1,4 +1,8 @@
-import PermAnticoncentration.FreimanIso
+module
+
+public import PermAnticoncentration.FreimanIso
+
+@[expose] public section
 
 open scoped BigOperators
 open scoped Classical

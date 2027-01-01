@@ -1,6 +1,10 @@
-import PermAnticoncentration.Defs
-import PermAnticoncentration.RoosElementary
-import PermAnticoncentration.LongRangeInverse
+module
+
+public import PermAnticoncentration.Defs
+public import PermAnticoncentration.RoosElementary
+public import PermAnticoncentration.LongRangeInverse
+
+@[expose] public section
 
 open scoped BigOperators
 open scoped Classical

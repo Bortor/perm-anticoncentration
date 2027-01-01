@@ -1,4 +1,6 @@
-import PermAnticoncentration
+module
+
+public import PermAnticoncentration
 
 /-!
 # Public API for the permutation-sum anticoncentration papers
@@ -6,6 +8,8 @@ import PermAnticoncentration
 This module exposes the main publication-facing theorems of Paper A and Paper B
 under clean, descriptive names.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology BigOperators

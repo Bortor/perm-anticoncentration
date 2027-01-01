@@ -1,5 +1,9 @@
-import PermAnticoncentration.DNPTV_Inverse
-import PermAnticoncentration.ChenFangBridge
+module
+
+public import PermAnticoncentration.DNPTV_Inverse
+public import PermAnticoncentration.ChenFangBridge
+
+@[expose] public section
 
 open scoped BigOperators
 open scoped Classical

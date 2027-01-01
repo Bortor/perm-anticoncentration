@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 open scoped BigOperators
 open scoped IntermediateField
@@ -485,7 +489,7 @@ private lemma evalT_injective {d : ℕ} {K : Type*} [Field K] [Algebra ℚ K]
     (MvPolynomial.map_injective (Int.castRingHom ℚ) hInt) (by simpa using hmap0)
   exact sub_eq_zero.mp hAB0
 
-private lemma evalT_mem_adjoin {d : ℕ} {K : Type*} [Field K] [Algebra ℚ K]
+lemma evalT_mem_adjoin {d : ℕ} {K : Type*} [Field K] [Algebra ℚ K]
     (τ : Fin d → K) (A : MvPolynomial (Fin d) ℤ) :
     evalT τ A ∈ IntermediateField.adjoin ℚ (Set.range τ) := by
   have hmem : evalT τ A ∈ Algebra.adjoin ℚ (Set.range τ) := by

@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "PermAnticoncentration.sharp_constant_conjecture3",
+    "PermAnticoncentration.near_extremal_arithmetic_structure",
+    "PermAnticoncentration.log_free_one_sided_multiset",
+    "PermAnticoncentration.sharp_distinct_anticoncentration",
+    "PermAnticoncentration.log_free_two_sided_multiset",
+    "PermAnticoncentration.log_free_two_sided_power_threshold",
+    "PermAnticoncentration.log_free_iid_distinct_weights"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

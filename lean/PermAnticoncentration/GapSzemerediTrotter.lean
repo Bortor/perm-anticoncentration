@@ -1,5 +1,9 @@
-import PermAnticoncentration.Defs
-import PaperLib.Geometry.Incidence.PointLine.SzemerediTrotter
+module
+
+public import PermAnticoncentration.Defs
+public import PaperLib.Geometry.Incidence.PointLine.SzemerediTrotter
+
+@[expose] public section
 
 open scoped BigOperators Classical Pointwise Affine
 

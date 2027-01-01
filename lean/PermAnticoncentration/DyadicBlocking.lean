@@ -1,6 +1,10 @@
-import PermAnticoncentration.Defs
-import PermAnticoncentration.HypergeometricChernoff
-import PermAnticoncentration.Target1_Renyi_ConjW
+module
+
+public import PermAnticoncentration.Defs
+public import PermAnticoncentration.HypergeometricChernoff
+public import PermAnticoncentration.Target1_Renyi_ConjW
+
+@[expose] public section
 
 open scoped BigOperators
 open scoped Classical
@@ -1125,7 +1129,7 @@ lemma dyadic_weight_bound {n : ℕ} (w : Fin n → ℝ) (hM : 0 < multisetM w) :
 noncomputable def subseqU {n : ℕ} (X : Fin n → ℝ) (U : ℕ) (I : Finset (Fin n)) : Fin U → ℝ :=
   fun k => if h : I.card = U then X (((Finset.equivFinOfCardEq h).symm k).1) else 0
 
-private lemma card_perm_pos (u : ℕ) : 0 < Fintype.card (Equiv.Perm (Fin u)) := by
+lemma card_perm_pos (u : ℕ) : 0 < Fintype.card (Equiv.Perm (Fin u)) := by
   rw [Fintype.card_perm, Fintype.card_fin]
   exact Nat.factorial_pos u
 

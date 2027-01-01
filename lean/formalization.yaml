@@ -1,0 +1,204 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Sharp and Log-Free Anticoncentration for Permutation Sums"
+  description: >-
+    Lean 4 formalization of sharp and log-free anticoncentration theorems for random permutation
+    inner products L(π) = ∑_{i=1}^n a_i b_{π(i)} (π ~ Unif(S_n)). First, for distinct real
+    sequences, we resolve Conjecture 3.1 of Hunter, Pohoata, and Zhu (arXiv:2601.06019), proving
+    the exact asymptotic constant lim_{n → ∞} n^(5/2) q_n / n! = 12 / √(2π), together with a
+    one-dimensional affine arithmetic structure theorem at the n^(-5/2) threshold answering the
+    near-extremal question of Do, Nguyen, Phan, Tran, and Vu (arXiv:2512.21779). Second, for
+    general real multisets in terms of the multiset energy M(·), we remove all logarithmic and
+    n^(o(1)) losses from Theorems 1.2 and 1.3 of Hunter, Pohoata, and Zhu: we prove
+    Q(L(π)) ≤ C_1 / (n √(M(B))) for distinct A and non-constant B (giving Q(L(π)) ≤ C n^(-5/2)
+    for distinct sequences), Q(L(π)) ≤ C_2 √n / √(M(A) M(B)) whenever M(A) M(B) ≥ C_* n^3 (log n)^9
+    (and hence for M(A) M(B) ≥ n^(3+ε) with an absolute constant C_2 independent of ε), and the
+    log-free i.i.d. distinct-weight estimate Q(∑_{j=1}^ℓ v_j X_j) ≤ C_3 / (n ℓ^(3/2)).
+  authors:
+    - "Bortor Huang"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Bortor Huang"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "math.PR"
+    - "math.NT"
+  msc2020:
+    - "60C05"
+    - "11B30"
+    - "11P70"
+    - "60F05"
+    - "52C10"
+    - "05A05"
+    - "11T23"
+
+sources:
+  - title: "Sharp Anticoncentration and Arithmetic Structure for Permutation Sums"
+    authors:
+      - "Bortor Huang"
+    id: "https://hexagonmath.org/2701.00945v1"
+    type: "paper"
+    location: "https://hexagonmath.org/2701.00945v1"
+    relationship: "formalizes"
+    note: "Companion manuscript (Paper A) included in paper_sharp/ of this repository; proves Theorems 1.1 and 1.2."
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+  - title: "Log-Free Anticoncentration for Permutation Sums via Finite-Field Incidences"
+    authors:
+      - "Bortor Huang"
+    id: "https://hexagonmath.org/2701.00955v1"
+    type: "paper"
+    location: "https://hexagonmath.org/2701.00955v1"
+    relationship: "formalizes"
+    note: "Companion manuscript (Paper B) included in paper_logfree/ of this repository; proves Theorems 1.1, 1.3, 1.4 and Corollary 1.2."
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+  - title: "A Halász-type theorem for permutation anticoncentration"
+    authors:
+      - "Zach Hunter"
+      - "Cosmin Pohoata"
+      - "Daniel G. Zhu"
+    contributors:
+      - name: "Zach Hunter"
+        role: "problem-proposer"
+      - name: "Cosmin Pohoata"
+        role: "problem-proposer"
+      - name: "Daniel G. Zhu"
+        role: "problem-proposer"
+    id: "arXiv:2601.06019"
+    type: "paper"
+    location: "https://arxiv.org/abs/2601.06019"
+    relationship: "background"
+    note: "Poses Conjecture 3.1 (resolved by sharp_constant_conjecture3) and proves Theorems 1.2 and 1.3 with n^(o(1)) and (log n)^2 losses (removed here)."
+    author_endorsement: "not-contacted"
+  - title: "The anti-concentration phenomenon with respect to random permutations"
+    authors:
+      - "Vuong Hoang Do"
+      - "Hoi H. Nguyen"
+      - "Khang H. Phan"
+      - "Tuan Tran"
+      - "Van H. Vu"
+    id: "arXiv:2512.21779"
+    type: "paper"
+    location: "https://arxiv.org/abs/2512.21779"
+    relationship: "background"
+    note: "Establishes the permutation inverse Littlewood-Offord framework and poses the near-extremal one-dimensional arithmetic structure question addressed by near_extremal_arithmetic_structure."
+    author_endorsement: "not-contacted"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+    note: "Used as a pinned Lake dependency (PaperLib, commit 8391c739, Apache-2.0) in the Solution for Rudnev's point-plane incidence theorem in F_p^3, Szemeredi-Trotter, Chen-Fang combinatorial Berry-Esseen, and torsion-free Freiman/GAP modules."
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+    note: "Pulled transitively via PaperLib (commit 8da081f, v4.37.0, Apache-2.0) and used in the Solution for Minkowski's second theorem and Gaussian density utilities."
+
+status:
+  scope: >-
+    Formalizes all seven headline theorems of the two companion preprints (Paper A Theorems 1.1
+    and 1.2; Paper B Theorems 1.1, 1.3 [both polylogarithmic and n^(3+ε) forms], 1.4, and
+    Corollary 1.2), along with 16 additional supporting theorems exported in
+    PermAnticoncentration.PublicAPI. Constants in Paper B (C_1, C_2, C_3, C_*) and in Paper A
+    Theorem 1.2 are existential rather than numerically explicit. The polylogarithmic threshold
+    exponent 9 in Theorem 1.3 is not claimed to be sharp (known lower bound is 3).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Google Gemini (Antigravity / Neon & Helium)"
+        - "DeepSeek V4.1 Flash 1214"
+        - "Kimi K3.2 Flash"
+      framework: "Antigravity + local DeepSeek Harness (dsh)"
+      tool_setup: >-
+        Multi-agent AI-assisted mathematical discovery, Python counterexample screening, Lean 4
+        formalization, and independent cross-model blind audits directed by the human contributor.
+      cost:
+        wall_time: "Multi-day iterative research and formalization workflow"
+        spend_usd: "subscription-based"
+        hardware: "Local Windows workstation (Lean 4 builds) + cloud model APIs"
+      prompting_notes: >-
+        Counterexample-first verification before proofs, mandatory Lean 4 0-sorry / 3-axiom gate,
+        and non-leading information-isolated cold audits across three model families.
+  spend_usd: "subscription-based"
+  notes: >-
+    Proof exploration, Lean 4 formalization, and manuscript drafting were carried out with
+    extensive AI assistance under human direction (problem selection, workflow orchestration,
+    verification discipline, and release management). The human contributor has not verified the
+    informal proofs line by line; correctness rests on the Lean 4 kernel. See AI_DISCLOSURE.md
+    in the repository root for complete details.
+
+fidelity:
+  divergences: >-
+    None known for the seven headline theorems compared by Comparator. Minor parameter
+    specializations in internal supporting lemmas (for example, Proposition 3.3 of Paper A
+    specialized to θ_0 = 5/2 inside PermAnticoncentration.PublicAPI) are documented in
+    Appendix A, Table 1 of each companion manuscript and compose without gap into the exact
+    headline theorems.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Google Gemini (independent cold referee)"
+    - "DeepSeek V4.1 Flash 1214 (independent cold referee and Lean semantic-alignment audit)"
+    - "Kimi K3.2 Flash (independent cold referee and Lean semantic-alignment audit)"
+  notes: >-
+    Human line-by-line proof verification: none. Multiple rounds of non-leading,
+    information-isolated audits across Gemini, DeepSeek, and Kimi checked both the informal
+    manuscripts and exact semantic alignment between LaTeX statements/definitions and Lean 4
+    signatures in Challenge.lean / PublicAPI.lean.
+
+alignment:
+  namespace: "PermAnticoncentration"
+  statements:
+    - source: "Paper A (Hexagon 2701.00945v1), Theorem 1.1 / HPZ Conjecture 3.1"
+      lean: "PermAnticoncentration.sharp_constant_conjecture3"
+      module: "PermAnticoncentration.PublicAPI"
+      status: "proved"
+      note: "Exact statement: Filter.Tendsto qNorm atTop (nhds (12 / Real.sqrt (2 * Real.pi)))."
+    - source: "Paper A (Hexagon 2701.00945v1), Theorem 1.2"
+      lean: "PermAnticoncentration.near_extremal_arithmetic_structure"
+      module: "PermAnticoncentration.PublicAPI"
+      status: "proved"
+      note: "Exact statement with positive scalings αW, αV > 0, injective integer images in {0, ..., ⌊C n⌋}."
+    - source: "Paper B (Hexagon 2701.00955v1), Theorem 1.1"
+      lean: "PermAnticoncentration.log_free_one_sided_multiset"
+      module: "PermAnticoncentration.PublicAPI"
+      status: "proved"
+      note: "Exact statement; 0 < multisetM w is equivalent to w being non-constant."
+    - source: "Paper B (Hexagon 2701.00955v1), Corollary 1.2"
+      lean: "PermAnticoncentration.sharp_distinct_anticoncentration"
+      module: "PermAnticoncentration.PublicAPI"
+      status: "proved"
+      note: "Exact statement for all n ≥ 1 and distinct sequences w, v."
+    - source: "Paper B (Hexagon 2701.00955v1), Theorem 1.3 (polylogarithmic threshold)"
+      lean: "PermAnticoncentration.log_free_two_sided_multiset"
+      module: "PermAnticoncentration.PublicAPI"
+      status: "proved"
+      note: "Exact statement for M(a) M(b) ≥ C_* n^3 (log n)^9."
+    - source: "Paper B (Hexagon 2701.00955v1), Theorem 1.3 (power threshold)"
+      lean: "PermAnticoncentration.log_free_two_sided_power_threshold"
+      module: "PermAnticoncentration.PublicAPI"
+      status: "proved"
+      note: "Exact statement with absolute constant C_2 independent of ε."
+    - source: "Paper B (Hexagon 2701.00955v1), Theorem 1.4"
+      lean: "PermAnticoncentration.log_free_iid_distinct_weights"
+      module: "PermAnticoncentration.PublicAPI"
+      status: "proved"
+      note: "Exact statement for n ≥ 2, ℓ ≥ 1, distinct a, distinct nonzero v."
+
+acknowledgements: >-
+  Built on Lean 4 (v4.37.0), Mathlib, google-deepmind/formal-papers (PaperLib), and
+  TauCetiProject/TauCeti. We thank the authors of Hunter-Pohoata-Zhu (arXiv:2601.06019) and
+  Do-Nguyen-Phan-Tran-Vu (arXiv:2512.21779) for formulating the problems and foundational
+  frameworks addressed here.
